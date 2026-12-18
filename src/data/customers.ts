@@ -5,10 +5,10 @@
 import type { ContactChannel, TeamMember } from '../types'
 
 export const TEAM: TeamMember[] = [
-  { id: 'u1', name: 'Selin Aydemir', role: 'finans_muduru', title: 'Finans Müdürü', email: 'selin.aydemir@egeambalaj.example', phone: '0232 000 10 01', initials: 'SA' },
-  { id: 'u2', name: 'Burak Tunalı', role: 'tahsilat_uzmani', title: 'Tahsilat Uzmanı', email: 'burak.tunali@egeambalaj.example', phone: '0232 000 10 02', initials: 'BT' },
-  { id: 'u3', name: 'Deniz Karaca', role: 'tahsilat_uzmani', title: 'Tahsilat Uzmanı', email: 'deniz.karaca@egeambalaj.example', phone: '0232 000 10 03', initials: 'DK' },
-  { id: 'u4', name: 'Elif Sarıgül', role: 'muhasebe', title: 'Muhasebe Uzmanı', email: 'elif.sarigul@egeambalaj.example', phone: '0232 000 10 04', initials: 'ES' },
+  { id: 'u1', name: 'Selin Aydemir', role: 'finans_muduru', title: 'Finans Müdürü', email: 'selin.aydemir@deneme.example', phone: '0232 000 10 01', initials: 'SA' },
+  { id: 'u2', name: 'Burak Tunalı', role: 'tahsilat_uzmani', title: 'Tahsilat Uzmanı', email: 'burak.tunali@deneme.example', phone: '0232 000 10 02', initials: 'BT' },
+  { id: 'u3', name: 'Deniz Karaca', role: 'tahsilat_uzmani', title: 'Tahsilat Uzmanı', email: 'deniz.karaca@deneme.example', phone: '0232 000 10 03', initials: 'DK' },
+  { id: 'u4', name: 'Elif Sarıgül', role: 'muhasebe', title: 'Muhasebe Uzmanı', email: 'elif.sarigul@deneme.example', phone: '0232 000 10 04', initials: 'ES' },
 ]
 
 export const ROLE_LABEL = {

@@ -57,7 +57,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 3
+export const DATA_VERSION = 4
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   apiKey: '',
   aiModel: 'claude-opus-5-5',
   currentUserId: 'u1',
-  senderSignature: 'Ege Ambalaj Tahsilat Ekibi',
+  senderSignature: 'Deneme Ambalaj Tahsilat Ekibi',
 }
 
 // ---------------------------------------------------------------- rastgelelik (tekrarlanabilir)
@@ -153,7 +153,7 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
   let seq = 4120
   const invoices: Invoice[] = raw.map((r) => {
     seq += randInt(3, 9)
-    const no = `EGE${r.issueDate.slice(0, 4)}${pad(seq, 6)}`
+    const no = `DNM${r.issueDate.slice(0, 4)}${pad(seq, 6)}`
     return { ...r, id: `inv-${no.slice(-6)}`, no }
   })
   const invoicesOf = (cid: string) => invoices.filter((i) => i.customerId === cid)

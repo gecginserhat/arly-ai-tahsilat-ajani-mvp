@@ -6,7 +6,7 @@
 ## Ürün özeti
 
 Arly, Türk KOBİ'lerinin finans ekipleri için vadesi geçen alacakları takip eden bir **tahsilat ajanıdır**.
-Demo, İzmir'de ambalaj üreten hayali **Ege Ambalaj San. ve Tic. A.Ş.**'nin 4 kişilik finans ekibini, 24 müşterisini ve son 6 aydaki ~150 faturasını kullanır.
+Demo, İzmir'de ambalaj üreten hayali **Deneme Ambalaj San. ve Tic. A.Ş.**'nin 4 kişilik finans ekibini, 24 müşterisini ve son 6 aydaki ~150 faturasını kullanır.
 
 Ajanın yaptıkları:
 

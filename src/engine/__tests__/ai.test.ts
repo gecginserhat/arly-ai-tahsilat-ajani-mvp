@@ -38,7 +38,7 @@ describe('yapay zekâ çıktısının denetimi — sınıflandırma', () => {
 describe('yapay zekâ çıktısının denetimi — taslak', () => {
   const i1 = inv({ issueDate: '2026-10-01', dueDate: '2026-12-08', amount: 12_500 })
   const i2 = inv({ issueDate: '2026-10-05', dueDate: '2026-12-10', amount: 2_500 })
-  const ctx = { customer, invoices: [i1, i2], today: TODAY, sender: 'Ege Ambalaj Tahsilat Ekibi' }
+  const ctx = { customer, invoices: [i1, i2], today: TODAY, sender: 'Deneme Ambalaj Tahsilat Ekibi' }
 
   it('istem gerçek fatura numaralarını, toplamı ve imzayı içerir', () => {
     const p = buildDraftPrompt(ctx, 'net', 'email', 'referans')

@@ -11,7 +11,7 @@ export function CompanyBadge() {
       </span>
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-white">{user.name}</p>
-        <p className="truncate text-[11px] text-brand-200/60">Ege Ambalaj A.Ş. · örnek firma</p>
+        <p className="truncate text-[11px] text-brand-200/60">Deneme Ambalaj A.Ş. · örnek firma</p>
       </div>
     </div>
   )

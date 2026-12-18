@@ -15,7 +15,7 @@ export function MessagePreview({ channel, subject, body, customer, sender }: Pro
     return (
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-sm">
         <div className="space-y-1 border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-          <p className="flex items-center gap-2"><Mail className="h-3.5 w-3.5 text-slate-400" aria-hidden /><span className="w-12 text-slate-400">Kimden</span> {sender} &lt;tahsilat@egeambalaj.example&gt;</p>
+          <p className="flex items-center gap-2"><Mail className="h-3.5 w-3.5 text-slate-400" aria-hidden /><span className="w-12 text-slate-400">Kimden</span> {sender} &lt;tahsilat@deneme.example&gt;</p>
           <p className="flex items-center gap-2"><span className="w-[18px]" /><span className="w-12 text-slate-400">Kime</span> {customer.contactName} &lt;{customer.email}&gt;</p>
           <p className="flex items-center gap-2"><span className="w-[18px]" /><span className="w-12 text-slate-400">Konu</span> <span className="font-medium text-slate-900">{subject || '(konu yok)'}</span></p>
         </div>

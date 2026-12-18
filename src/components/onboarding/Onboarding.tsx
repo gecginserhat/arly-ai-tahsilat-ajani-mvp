@@ -55,7 +55,7 @@ function Welcome() {
           </div>
           <h2 id="welcome-title" className="mt-5 text-xl font-semibold">Hoş geldiniz{user ? `, ${user.name.split(' ')[0]}` : ''}</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-white/75">
-            Arly, finans ekibinin tahsilat asistanıdır. Ege Ambalaj A.Ş.’nin (hayali firma) 24 müşterisi ve son 6 aydaki faturalarıyla dolu bir demo sizi bekliyor.
+            Arly, finans ekibinin tahsilat asistanıdır. Deneme Ambalaj A.Ş.’nin (hayali firma) 24 müşterisi ve son 6 aydaki faturalarıyla dolu bir demo sizi bekliyor.
           </p>
         </div>
         <ul className="space-y-3.5 px-6 py-5">

@@ -71,9 +71,9 @@ export const IMPORT_SAMPLES: ImportSample[] = [
     build: (t) =>
       [
         'İşlem Tarihi;Açıklama;Gönderen;Tutar;Bakiye',
-        `${tr(addDays(t, -1))};HAVALE EGE2026 FT ODEMESI;URLA BAGEVI SARAPCILIK LTD;12.400,00;1.402.330,10`,
+        `${tr(addDays(t, -1))};HAVALE DNM2026 FT ODEMESI;URLA BAGEVI SARAPCILIK LTD;12.400,00;1.402.330,10`,
         `${tr(addDays(t, -1))};EFT GELEN CARI ODEME;MENEMEN TOPRAK SERAMIK;25.000,00;1.414.730,10`,
-        `${tr(t)};KIRA ODEMESI;EGE AMBALAJ;-45.000,00;1.369.730,10`,
+        `${tr(t)};KIRA ODEMESI;DENEME AMBALAJ;-45.000,00;1.369.730,10`,
         `${tr(t)};FAST ODEME;E. KAYA;3.250,00;1.372.980,10`,
       ].join('\r\n'),
   },

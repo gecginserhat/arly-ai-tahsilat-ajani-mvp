@@ -3,8 +3,8 @@ import { autoMap, detectDelimiter, parseCSV, parseTRAmount, parseTRDate, validat
 
 describe('parseCSV', () => {
   it('noktalı virgül, tırnaklı alan ve BOM ile çalışır', () => {
-    const rows = parseCSV('\ufeffKod;Unvan;Tutar\r\n120.01;"Ege; Ambalaj ""Örnek"" A.Ş.";1.250,50\r\n\r\n')
-    expect(rows).toEqual([['Kod', 'Unvan', 'Tutar'], ['120.01', 'Ege; Ambalaj "Örnek" A.Ş.', '1.250,50']])
+    const rows = parseCSV('\ufeffKod;Unvan;Tutar\r\n120.01;"Deneme; Ambalaj ""Örnek"" A.Ş.";1.250,50\r\n\r\n')
+    expect(rows).toEqual([['Kod', 'Unvan', 'Tutar'], ['120.01', 'Deneme; Ambalaj "Örnek" A.Ş.', '1.250,50']])
   })
   it('ayracı tahmin eder', () => {
     expect(detectDelimiter('a;b;c\n1;2;3')).toBe(';')

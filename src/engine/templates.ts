@@ -51,7 +51,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
     body:
       'Sayın {yetkili},\n\n{musteri} cari hesabında {fatura_no} numaralı faturaya ait {tutar} tutarındaki alacağımız, ' +
       '{vade} vadesinden itibaren {gecikme_gun} gündür ödenmemiştir. Söz konusu tutarın 7 gün içinde hesabımıza ödenmesini ' +
-      'veya ödeme planının yazılı olarak bildirilmesini rica ederiz. Ödeme yapılmış ise bu yazıyı dikkate almayınız.\n\nSaygılarımızla,\n{gonderen}\nEge Ambalaj San. ve Tic. A.Ş.',
+      'veya ödeme planının yazılı olarak bildirilmesini rica ederiz. Ödeme yapılmış ise bu yazıyı dikkate almayınız.\n\nSaygılarımızla,\n{gonderen}\nDeneme Ambalaj San. ve Tic. A.Ş.',
   },
   {
     id: 'tpl-soz-hatirlatma',
