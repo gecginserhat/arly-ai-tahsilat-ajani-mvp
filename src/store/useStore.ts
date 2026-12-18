@@ -9,9 +9,10 @@ import { allocatePayment } from '../engine/bankMatch'
 import { CHEQUE_STATUS_LABEL } from '../engine/cheques'
 import { nextSendSlot } from '../engine/compliance'
 import { diffDays, toISODate } from '../engine/dates'
-import { normalizeTR } from '../engine/text'
+import { formatDateTR, formatTLPlain, normalizeTR } from '../engine/text'
 import { round2 } from '../engine/invoices'
-import { evaluatePromise } from '../engine/promises'
+import { evaluatePromise, paidSincePromise } from '../engine/promises'
+import { describeOutcome, promiseDiffText, promisesSettledBy, type MatchOutcome } from '../engine/reconcile'
 import { DEFAULT_TEMPLATES, generateMessage } from '../engine/templates'
 import { DEFAULT_FLOWS } from '../engine/dunning'
 import { REPLY_LABEL } from '../engine/replyParser'
@@ -68,7 +69,8 @@ export interface StoreActions {
   // Arama
   logCall: (c: { customerId: string; outcome: CallOutcome; note: string; promise?: { date: string; amount: number; invoiceIds: string[] } }) => void
   // Banka
-  matchBankTx: (txId: string, invoiceIds: string[], opts?: { silent?: boolean }) => void
+  /** Eşleşmeyi işler; müşterinin sözünü kapatır, taslaklarını geri çeker. Ajanın yaptıklarını döner. */
+  matchBankTx: (txId: string, invoiceIds: string[], opts?: { silent?: boolean }) => MatchOutcome | undefined
   ignoreBankTx: (txId: string) => void
   // Çek ve senet
   updateChequeStatus: (id: string, status: ChequeStatus, note?: string) => void
@@ -296,8 +298,40 @@ export const useStore = create<AppState>()(
             }),
           })
           get().log('Banka hareketi eşleştirildi', 'Banka', `${tx.senderName} → ${invoiceIds.length} fatura`, txId)
+
+          // Ajanın takip işleri: bekleyen sözü kapat, onay kuyruğundaki taslakları geri çek
+          const after = get()
+          const customerId = after.invoices.find((i) => invoiceIds.includes(i.id))?.customerId
+          const outcome: MatchOutcome | undefined = customerId ? { customerName: customerName(customerId), kept: [], withdrawn: 0 } : undefined
+          if (customerId && outcome) {
+            const t = today()
+            const pending = after.promises.filter((p) => p.customerId === customerId && p.status === 'bekliyor')
+            const settle = new Set(promisesSettledBy(pending, invoiceIds).map((p) => p.id))
+            const promises = after.promises.map((p) => {
+              if (!settle.has(p.id)) return p
+              const paid = paidSincePromise(p, after.invoices, t) || round2(tx.amount)
+              const kept = { promisedDate: p.promisedDate, promised: p.amount, paid }
+              outcome.kept.push(kept)
+              const diff = promiseDiffText(kept)
+              get().log('Ödeme sözü tutuldu olarak işaretlendi', 'Ödeme sözü', `${outcome.customerName} · ${formatDateTR(p.promisedDate)} sözü · banka eşleşmesi${diff ? ` · ${diff}` : ''}`, p.id, AGENT_ID)
+              return { ...p, status: 'tutuldu' as const, note: [p.note, `Banka eşleşmesiyle kapatıldı (${formatDateTR(tx.date)}, ${formatTLPlain(paid)})${diff ? `: ${diff}` : ''}`].filter(Boolean).join(' · ') }
+            })
+            const reason = `Ödeme geldi: ${tx.senderName} · ${formatTLPlain(tx.amount)} (${formatDateTR(tx.date)})`
+            const drafts = after.drafts.map((d) => {
+              if (d.customerId !== customerId || d.status !== 'bekliyor') return d
+              outcome.withdrawn++
+              return { ...d, status: 'geri_cekildi' as const, decidedBy: AGENT_ID, decidedAt: nowISO(), withdrawnReason: reason }
+            })
+            set({ promises, drafts })
+            if (outcome.withdrawn) get().log('Taslak geri çekildi', 'Taslak', `${outcome.customerName} · ${outcome.withdrawn} taslak · ${reason}`, txId, AGENT_ID)
+          }
+
           get().runDailyAutomation()
-          if (!opts?.silent) toast('Tahsilat işlendi', `${allocation.length} faturaya dağıtıldı.`)
+          if (!opts?.silent) {
+            const agent = outcome ? describeOutcome(outcome) : ''
+            toast('Tahsilat işlendi', `${allocation.length} faturaya dağıtıldı.${agent ? ` Ajan: ${agent}` : ''}`)
+          }
+          return outcome
         },
 
         ignoreBankTx: (txId) => {

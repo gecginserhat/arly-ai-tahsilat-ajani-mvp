@@ -143,7 +143,7 @@ export interface Message {
   authorId?: string
 }
 
-export type DraftStatus = 'bekliyor' | 'onaylandi' | 'reddedildi' | 'planlandi'
+export type DraftStatus = 'bekliyor' | 'onaylandi' | 'reddedildi' | 'planlandi' | 'geri_cekildi'
 
 export interface Draft {
   id: string
@@ -161,6 +161,8 @@ export interface Draft {
   decidedBy?: string
   decidedAt?: ISODateTime
   rejectReason?: string
+  /** Ajan taslağı geri çektiyse nedeni (ör. ödeme geldi) */
+  withdrawnReason?: string
   scheduledFor?: ISODateTime
   edited?: boolean
   aiGenerated?: boolean

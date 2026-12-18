@@ -16,6 +16,7 @@ import { openAmount, round2 } from '../engine/invoices'
 import { formatDate, formatTL, formatTLCompact, plural } from '../lib/format'
 import { todayISO, useCustomerMap, useInvoiceMap } from '../store/selectors'
 import { toast } from '../store/toast'
+import { describeOutcomes, type MatchOutcome } from '../engine/reconcile'
 import { useStore } from '../store/useStore'
 import type { BankTransaction } from '../types'
 
@@ -183,8 +184,9 @@ function BulkModal({ txs, suggestions, onClose }: { txs: BankTransaction[]; sugg
   const total = txs.reduce((s, t) => s + t.amount, 0)
   const run = () => {
     const a = useStore.getState()
-    for (const t of txs) a.matchBankTx(t.id, suggestions.get(t.id)![0].invoiceIds, { silent: true })
-    toast(`${txs.length} hareket eşleştirildi`, `${formatTL(total)} tahsilat faturalara işlendi.`)
+    const outcomes = txs.map((t) => a.matchBankTx(t.id, suggestions.get(t.id)![0].invoiceIds, { silent: true })).filter((o): o is MatchOutcome => !!o)
+    const agent = describeOutcomes(outcomes)
+    toast(`${txs.length} hareket eşleştirildi`, `${formatTL(total)} tahsilat faturalara işlendi.${agent ? ` Ajan: ${agent}` : ''}`)
     onClose()
   }
   return (

@@ -13,6 +13,7 @@ import {
   Sparkles,
   ShieldCheck,
   TriangleAlert,
+  Undo2,
   Info,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -203,6 +204,7 @@ function StatusBadge({ draft }: { draft: Draft }) {
   if (draft.status === 'onaylandi') return <Badge tone="success" icon={Check}>Gönderildi</Badge>
   if (draft.status === 'planlandi') return <Badge tone="info" icon={CalendarClock}>Planlandı</Badge>
   if (draft.status === 'reddedildi') return <Badge tone="danger" icon={Ban}>Reddedildi</Badge>
+  if (draft.status === 'geri_cekildi') return <Badge tone="neutral" icon={Undo2}>Geri çekildi</Badge>
   return null
 }
 
@@ -415,6 +417,9 @@ function DraftDetail({ draft, onBack, onDone }: { draft: Draft; onBack: () => vo
 
         {draft.status === 'reddedildi' && draft.rejectReason && (
           <p className="mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">Ret gerekçesi: {draft.rejectReason}</p>
+        )}
+        {draft.status === 'geri_cekildi' && (
+          <p className="mt-4 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">Ajan bu taslağı geri çekti{draft.withdrawnReason ? `: ${draft.withdrawnReason}` : ''}. Mesaj gönderilmedi.</p>
         )}
         {draft.status === 'planlandi' && draft.scheduledFor && (
           <p className="mt-4 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800">Gönderim planlandı: {formatDateTime(draft.scheduledFor)}</p>

@@ -48,3 +48,30 @@ export function nameSimilarity(a: string, b: string): number {
   for (const t of ta) if (tb.some((u) => u === t || (t.length >= 4 && (u.startsWith(t) || t.startsWith(u))))) hits++
   return hits / Math.min(ta.length, tb.length) * (Math.min(ta.length, tb.length) / Math.max(ta.length, tb.length)) ** 0.25
 }
+
+const VOWELS = 'aeıioöuü'
+
+/** Kelimenin son ünlüsü (büyük ünlü uyumu için); bulunamazsa 'e' */
+function lastVowel(word: string): string {
+  const w = word.toLocaleLowerCase('tr-TR')
+  for (let i = w.length - 1; i >= 0; i--) if (VOWELS.includes(w[i])) return w[i]
+  return 'e'
+}
+
+/** Dört yönlü uyum: a/ı → ı, e/i → i, o/u → u, ö/ü → ü */
+function harmony4(v: string): string {
+  return v === 'a' || v === 'ı' ? 'ı' : v === 'e' || v === 'i' ? 'i' : v === 'o' || v === 'u' ? 'u' : 'ü'
+}
+
+/** Son hecesi kalın görünse de ince ek alan alıntı kelimeler (ince "l" ile biten -al/-ol vb.) */
+const FRONT_EXCEPTIONS = new Set(['dijital', 'medikal', 'global', 'total', 'final', 'normal', 'lokal', 'sosyal', 'ideal', 'metal', 'termal', 'kemal', 'hayal', 'alkol', 'gol', 'saat', 'kalp', 'rol'])
+
+/** Özel ad + ilgi hâli eki: "Spil Komponent" → "Spil Komponent'in", "Ödemiş Yayla" → "Ödemiş Yayla'nın" */
+export function genitiveTR(name: string): string {
+  const trimmed = name.trim()
+  const last = trimmed.toLocaleLowerCase('tr-TR').slice(-1)
+  const endsVowel = VOWELS.includes(last)
+  const lastWord = trimmed.toLocaleLowerCase('tr-TR').split(/\s+/).pop() ?? ''
+  const v = FRONT_EXCEPTIONS.has(lastWord) ? (/[ou]/.test(lastVowel(lastWord)) ? 'ü' : 'i') : harmony4(lastVowel(trimmed))
+  return `${trimmed}'${endsVowel ? 'n' : ''}${v}n`
+}
