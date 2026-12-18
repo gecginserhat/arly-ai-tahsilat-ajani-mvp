@@ -34,7 +34,7 @@ const PLACEHOLDERS: { key: string; hint: string }[] = [
 ]
 const stepIcon = (s: DunningStep) => (s.action === 'arama' ? Phone : s.action === 'resmi_yazi' ? FileText : s.channel === 'email' ? Mail : s.channel === 'sms' ? MessageSquareText : MessageCircle)
 const offsetLabel = (d: number) => (d === 0 ? 'Vade günü' : d < 0 ? `Vadeden ${-d} gün önce` : `Vade +${d} gün`)
-const STEP_TONE: Record<DunningAction, string> = { mesaj: 'from-cyan-400 to-brand-500', arama: 'from-amber-400 to-orange-500', resmi_yazi: 'from-fuchsia-400 to-violet-600' }
+const STEP_TONE: Record<DunningAction, string> = { mesaj: 'bg-brand-600', arama: 'bg-amber-500', resmi_yazi: 'bg-night-950' }
 
 export default function DunningFlowsPage() {
   const flows = useStore((s) => s.flows)
@@ -81,7 +81,7 @@ function FlowTimeline({ steps }: { steps: DunningStep[] }) {
   return (
     <div className="overflow-x-auto px-4 py-6 scrollbar-thin">
       <div className="relative mx-6 h-32 min-w-[640px]">
-        <div className="absolute inset-x-0 top-[50px] h-1 rounded-full bg-gradient-to-r from-emerald-200 via-amber-200 to-rose-300" />
+        <div className="absolute inset-x-0 top-[50px] h-1 rounded-full bg-slate-200" />
         <div className="absolute top-0 flex -translate-x-1/2 flex-col items-center" style={{ left: `${pos(0)}%` }}>
           <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">VADE</span>
           <span className="mt-1 h-10 w-0.5 bg-slate-900" />
@@ -90,7 +90,7 @@ function FlowTimeline({ steps }: { steps: DunningStep[] }) {
           const Icon = stepIcon(s)
           return (
             <div key={s.id} className="absolute top-[34px] flex -translate-x-1/2 flex-col items-center" style={{ left: `${pos(s.offsetDays)}%` }}>
-              <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-md ring-4 ring-white ${STEP_TONE[s.action]}`} title={s.label}>
+              <span className={`flex h-9 w-9 items-center justify-center rounded-full text-white ring-4 ring-white ${STEP_TONE[s.action]}`} title={s.label}>
                 <Icon className="h-4 w-4" aria-hidden />
               </span>
               <span className={`mt-1.5 whitespace-nowrap text-[10.5px] font-medium tabular text-slate-600 ${i % 2 ? 'translate-y-4' : ''}`}>{s.offsetDays > 0 ? `+${s.offsetDays}` : s.offsetDays} gün</span>
@@ -99,9 +99,9 @@ function FlowTimeline({ steps }: { steps: DunningStep[] }) {
         })}
       </div>
       <div className="mt-2 flex flex-wrap gap-4 px-6 text-[11px] text-slate-500">
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-cyan-400 to-brand-500" /> Mesaj (taslak + onay)</span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-amber-400 to-orange-500" /> Telefonla arama</span>
-        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-fuchsia-400 to-violet-600" /> Resmi yazı</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-brand-600" /> Mesaj (taslak + onay)</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Telefonla arama</span>
+        <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-night-950" /> Resmi yazı</span>
       </div>
     </div>
   )
@@ -113,7 +113,7 @@ function StepEditor({ segment, step }: { segment: Segment; step: DunningStep }) 
   const Icon = stepIcon(step)
   return (
     <div className="grid items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 md:grid-cols-[36px_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.4fr)_36px]">
-      <span className={`hidden h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white md:flex ${STEP_TONE[step.action]}`}><Icon className="h-4 w-4" /></span>
+      <span className={`hidden h-9 w-9 items-center justify-center rounded-lg text-white md:flex ${STEP_TONE[step.action]}`}><Icon className="h-4 w-4" /></span>
       <label className="flex items-center gap-2 text-xs text-slate-500">
         <span className="whitespace-nowrap">Vade</span>
         <input type="number" value={step.offsetDays} min={-30} max={120} onChange={(e) => upd({ offsetDays: Math.max(-30, Math.min(120, Math.round(+e.target.value || 0))) })} className={`${inputCls} w-20 tabular`} aria-label="Vadeye göre gün" />

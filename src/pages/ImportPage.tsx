@@ -148,7 +148,7 @@ export default function ImportPage() {
               onDrop={onDrop}
               className={`mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${dragging ? 'border-brand-400 bg-brand-50' : 'border-slate-300 bg-slate-50/60'}`}
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-400 to-brand-600 text-white shadow-lg shadow-brand-500/30"><Upload className="h-6 w-6" /></span>
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-night-950"><Upload className="h-6 w-6" /></span>
               <p className="mt-4 font-semibold text-slate-800">Dosyayı buraya sürükleyin</p>
               <p className="mt-1 text-sm text-slate-500">Excel (.xlsx) ya da CSV / TXT · noktalı virgül, virgül ya da sekme ayraçlı · UTF-8 veya Windows-1254</p>
               <Button variant="primary" icon={FileSpreadsheet} className="mt-4" onClick={() => inputRef.current?.click()}>Dosya seç</Button>

@@ -181,11 +181,12 @@ function Tour({ step }: { step: number }) {
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800
   // Telefonda vurgulanan öğe alttaysa kart üste açılır
   const sheetTop = isMobile && !!rect && rect.top + rect.height / 2 > vh / 2
+  const pad = s.pad ?? PAD
   const spot = rect && {
-    top: Math.max(rect.top - PAD, 4),
-    left: Math.max(rect.left - PAD, 4),
-    width: Math.min(rect.width + PAD * 2, vw - 8),
-    height: Math.min(rect.height + PAD * 2, vh - Math.max(rect.top - PAD, 4) - 4),
+    top: Math.max(rect.top - pad, 4),
+    left: Math.max(rect.left - pad, pad ? 4 : 0),
+    width: Math.min(rect.width + pad * 2, vw - 8),
+    height: Math.min(rect.height + pad * 2, vh - Math.max(rect.top - pad, 4) - 4),
   }
 
   const card = (

@@ -145,7 +145,7 @@ export default function AuditLogPage() {
                       <li key={a.id} className="flex items-start gap-3 border-b border-slate-50 px-4 py-2.5 last:border-0 hover:bg-slate-50/60">
                         <span className="w-11 shrink-0 pt-0.5 text-xs tabular text-slate-400">{formatTime(a.at)}</span>
                         {isAgent ? (
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-brand-600 text-white" aria-hidden>
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-night-950" aria-hidden>
                             {/yapay zekâ/i.test(a.action) ? <Sparkles className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
                           </span>
                         ) : (

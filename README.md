@@ -43,6 +43,13 @@ Veri tarayıcının yerel deposunda (localStorage) tutulur. Başlangıç durumun
 | `Port 5173 is in use` | Diğer pencerede açık olan `npm run dev`'i kapatın ya da `npm run dev -- --port 5174`. |
 | Ekran eski/bozuk veriyle açılıyor | Ayarlar → *Örnek veriyi sıfırla* (ya da tarayıcıda siteyi temizleyin). |
 
+## İlk açılış: kullanım rehberi
+
+- **Karşılama penceresi:** Arly'nin ne yaptığını üç maddede anlatır; *Turu başlat* ya da *Kendim keşfedeyim*.
+- **Rehberli tur (8 adım):** Her adım ilgili ekranı açar ve anlatılan bölümü vurgular (sabah özeti, menü, onay kuyruğu, gelen cevaplar, arama listesi, banka mutabakatı, ayarlar). Telefonda alttan açılan kart olarak görünür; Esc ile kapanır, ok tuşlarıyla ilerler.
+- **İlk adımlar listesi:** Genel bakışta beş kısa görev (taslak onayla, cevap işle, arama kaydet, banka hareketi eşleştir, ayarlara göz at). Görevler denetim kaydından izlenir, yapıldıkça kendiliğinden işaretlenir.
+- Tur, üst çubuktaki **?** düğmesinden ve **Ayarlar → Kullanım rehberi** bölümünden yeniden açılır. Rehber durumu örnek veriden ayrı saklanır; veri sıfırlansa da tekrar çıkmaz.
+
 ## Ekranlar
 
 | # | Ekran | Ne işe yarar |
@@ -115,6 +122,7 @@ GitHub kullanmadan denemek için: `npm run build` çalıştırın ve oluşan `di
 ## Teknik yapı
 
 - Vite + React + TypeScript, Tailwind CSS, lucide-react ikonları, Recharts grafikleri
+- Renk paleti: Cetacean Blue `#150A35`, Lavender `#A577FF`, Ghost White `#F5F7FC` (`src/index.css`); gradyan kullanılmaz
 - Zustand (localStorage'a kalıcı durum), HashRouter
 - `src/engine` — saf iş kuralı fonksiyonları (skor, akış, uyum, cevap okuma, banka eşleştirme, tahmin, içe aktarma, raporlar, yapay zekâ çıktı denetimi); `src/engine/__tests__` altında Vitest testleri
 - `src/data` — örnek veri üretici (sabit tohumlu, her açılışta aynı veri)

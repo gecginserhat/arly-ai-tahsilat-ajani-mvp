@@ -26,7 +26,7 @@ export function BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
             >
               {({ isActive }) => (
                 <>
-                  {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-gradient-to-r from-cyan-400 to-fuchsia-500" aria-hidden />}
+                  {isActive && <span className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-brand-500" aria-hidden />}
                   <span className="relative">
                     <Icon className="h-5 w-5" aria-hidden />
                     {!!counts[path] && (

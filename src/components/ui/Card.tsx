@@ -15,7 +15,7 @@ interface CardProps {
 
 export function Card({ title, subtitle, icon: Icon, action, children, className = '', bodyClassName = '', flush }: CardProps) {
   return (
-    <section className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,42,74,0.04),0_4px_16px_-8px_rgba(15,42,74,0.08)] ${className}`}>
+    <section className={`overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(21,10,53,0.04),0_4px_16px_-8px_rgba(21,10,53,0.08)] ${className}`}>
       {(title || action) && (
         <header className="flex items-start justify-between gap-4 px-5 pb-2 pt-4">
           <div className="flex min-w-0 items-center gap-2.5">

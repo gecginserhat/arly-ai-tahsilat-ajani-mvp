@@ -371,7 +371,7 @@ function Toggle({ checked, onChange, label, hint, disabled }: { checked: boolean
       </span>
       <span className="relative inline-flex shrink-0">
         <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-gradient-to-r peer-checked:from-accent-500 peer-checked:to-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300" />
+        <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300" />
         <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
       </span>
     </label>

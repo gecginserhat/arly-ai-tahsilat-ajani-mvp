@@ -71,7 +71,7 @@ export default function ReportsPage() {
     <div className="space-y-5">
       <PageHeader title="Raporlar" description="Tahsilat performansı, DSO eğilimi, müşteri bazında gecikme ve nakit tahmininin isabeti. * işaretli ay devam ediyor." actions={<Button variant="secondary" icon={Download} onClick={exportCsv}>Aylık özeti indir</Button>} />
 
-      <section className="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,42,74,0.04)] lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:items-center">
+      <section className="grid gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(21,10,53,0.04)] lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:items-center">
         <div>
           <p className="text-sm font-medium text-slate-500">Son 30 günde tahsil edilen</p>
           <p className="mt-1 text-4xl font-bold tracking-tight tabular text-slate-900">{formatTLCompact(last30)}</p>

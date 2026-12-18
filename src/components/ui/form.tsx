@@ -27,7 +27,7 @@ export function StatBox({ label, value, hint, tone = 'slate', icon: Icon }: { la
     accent: 'bg-accent-50 text-accent-700',
   }
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,42,74,0.04)] sm:p-4">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(21,10,53,0.04)] sm:p-4">
       {Icon && (
         <span className={`hidden h-10 w-10 shrink-0 sm:flex items-center justify-center rounded-xl ${tones[tone]}`}>
           <Icon className="h-5 w-5" />

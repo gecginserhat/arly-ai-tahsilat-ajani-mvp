@@ -28,7 +28,7 @@ export default function AgingChart({ data, onSelect }: Props) {
         <CartesianGrid vertical={false} stroke="#eef2f6" />
         <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#e2e8f0' }} tick={{ fontSize: 12, fill: '#64748b' }} />
         <YAxis hide />
-        <Tooltip content={<TooltipBox />} cursor={{ fill: 'rgba(15,42,74,0.04)' }} />
+        <Tooltip content={<TooltipBox />} cursor={{ fill: 'rgba(21,10,53,0.04)' }} />
         <Bar dataKey="amount" radius={[4, 4, 0, 0]} onClick={(d) => onSelect?.((d as unknown as AgingBucket).key)} style={{ cursor: onSelect ? 'pointer' : undefined }}>
           {data.map((d) => (
             <Cell key={d.key} fill={AGING_COLORS[d.key]} />

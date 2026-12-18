@@ -80,7 +80,7 @@ export default function TeamPage() {
           const active = who === m.id
           return (
             <button key={m.id} type="button" onClick={() => setWho(active ? '' : m.id)} aria-pressed={active}
-              className={`rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(15,42,74,0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-brand-300 ring-2 ring-brand-100' : 'border-slate-200/80'}`}>
+              className={`rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(21,10,53,0.04)] transition hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-brand-300 ring-2 ring-brand-100' : 'border-slate-200/80'}`}>
               <div className="flex items-center gap-3">
                 <Avatar name={m.name} id={m.id} size="lg" />
                 <div className="min-w-0">

@@ -1,5 +1,3 @@
-import { useId } from 'react'
-
 /** Küçük trend çizgisi (KPI kartları için). Son nokta vurgulanır. */
 interface SparklineProps {
   values: number[]
@@ -10,7 +8,6 @@ interface SparklineProps {
 }
 
 export function Sparkline({ values, className = '', tone = 'text-brand-500', height = 32 }: SparklineProps) {
-  const id = useId()
   if (values.length < 2) return null
   const w = 100
   const h = height
@@ -23,13 +20,7 @@ export function Sparkline({ values, className = '', tone = 'text-brand-500', hei
   const [lx, ly] = pts[pts.length - 1]
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={`${tone} ${className}`} style={{ height }} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill={`url(#${id})`} />
+      <path d={area} fill="currentColor" fillOpacity={0.08} />
       <path d={d} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={lx} cy={ly} r="2.5" fill="currentColor" vectorEffect="non-scaling-stroke" />
     </svg>

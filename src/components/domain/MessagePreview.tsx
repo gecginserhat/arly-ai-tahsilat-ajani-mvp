@@ -27,7 +27,6 @@ export function MessagePreview({ channel, subject, body, customer, sender }: Pro
   return (
     <div
       className={`rounded-xl p-4 ${wa ? 'bg-[#efeae2]' : 'bg-slate-100'}`}
-      style={wa ? { backgroundImage: 'radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px)', backgroundSize: '14px 14px' } : undefined}
     >
       <p className="mb-3 text-center text-[11px] text-slate-500">
         {wa ? 'WhatsApp Business' : 'SMS'} · {customer.contactName} · {customer.phone}

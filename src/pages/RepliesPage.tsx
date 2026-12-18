@@ -314,7 +314,7 @@ function ReplyDetail({ reply, onBack, onDone }: { reply: InboundReply; onBack: (
           <Field icon={Tag} label="İtiraz nedeni" value={x.disputeReason ? DISPUTE_REASON_LABEL[x.disputeReason] : undefined} />
         </dl>
 
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4">
+        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Önerilen sonraki adım</p>
           <p className="mt-1 text-sm text-slate-800">{suggestion}</p>
           {!reply.handled && (

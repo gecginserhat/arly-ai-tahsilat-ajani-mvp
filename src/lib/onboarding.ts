@@ -8,6 +8,8 @@ export interface TourStep {
   path: string
   /** Vurgulanacak öğenin data-tour değeri; yoksa kart ortada açılır */
   target?: string
+  /** Vurgu çerçevesinin öğeden taşma payı (px); kenara yaslı öğelerde 0 */
+  pad?: number
   icon: LucideIcon
   title: string
   body: string
@@ -23,7 +25,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: 'Arly her sabah tüm müşterileri tarar. Kaç işin sizi beklediğini ve önümüzdeki 30 günde beklenen nakdi burada görürsünüz. Düğmeler sizi doğrudan işe götürür.',
   },
   {
-    id: 'menu', path: '/', target: 'menu', icon: PanelsTopLeft,
+    id: 'menu', path: '/', target: 'menu', pad: 0, icon: PanelsTopLeft,
     title: 'Menü dört bölümden oluşur',
     body: 'Günlük işler her gün bakılan kuyruklardır. Takip; söz, itiraz, banka ve çekleri içerir. Kayıtlar müşteri ve faturalar, Yönetim ise rapor, ekip ve ayarlardır. Rozetteki sayı bekleyen iştir.',
     mobileTitle: 'Alt menü ve kısayollar',

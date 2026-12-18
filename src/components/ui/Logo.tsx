@@ -10,7 +10,7 @@ export function Logo({ className = '', inverted = false, withMark = true }: Logo
   return (
     <span className={`inline-flex select-none items-center gap-2 ${className}`} aria-label="Arly">
       {withMark && (
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 text-white shadow-lg shadow-indigo-500/40" aria-hidden>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 text-night-950" aria-hidden>
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 17 L10 11 L13.5 14.5 L20 8" />
             <path d="M15 8 H20 V13" />
@@ -18,7 +18,7 @@ export function Logo({ className = '', inverted = false, withMark = true }: Logo
         </span>
       )}
       <span className={`text-[22px] font-bold tracking-tight ${inverted ? 'text-white' : 'text-brand-950'}`}>
-        Arly<span className={inverted ? 'text-cyan-300' : 'text-accent-500'}>.</span>
+        Arly<span className={'text-brand-500'}>.</span>
       </span>
     </span>
   )

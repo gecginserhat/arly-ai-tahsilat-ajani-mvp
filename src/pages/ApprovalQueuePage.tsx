@@ -281,7 +281,7 @@ function DraftDetail({ draft, onBack, onDone }: { draft: Draft; onBack: () => vo
             <p className="mt-0.5 text-sm text-slate-500">
               {c.contactName} · {c.contactTitle} · {draft.channel === 'email' ? c.email : c.phone}
             </p>
-            <p className="mt-2 inline-flex items-start gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900 ring-1 ring-emerald-100">
+            <p className="mt-2 inline-flex items-start gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs text-brand-900 ring-1 ring-brand-100">
               <Bot className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
               <span><span className="font-semibold">Neden bu taslak?</span> {draft.reason}{lastOut && <> · son mesaj {formatRelative(lastOut.at)}</>}</span>
             </p>

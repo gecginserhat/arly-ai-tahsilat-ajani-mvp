@@ -31,7 +31,7 @@ export function CollectionsChart({ data }: { data: MonthRow[] }) {
         <CartesianGrid vertical={false} stroke="#eef2f6" />
         <XAxis dataKey="label" {...axis} />
         <YAxis {...yAxis} width={64} tickFormatter={(v) => formatTLCompact(Number(v))} />
-        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(15,42,74,0.05)' }} />
+        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(21,10,53,0.05)' }} />
         {FLOW_SERIES.map((s) => <Bar key={s.key} dataKey={s.key} fill={s.color} radius={[4, 4, 0, 0]} />)}
       </BarChart>
     </ResponsiveContainer>
@@ -63,7 +63,7 @@ export function DelayChart({ data }: { data: DelayRow[] }) {
         <CartesianGrid horizontal={false} stroke="#eef2f6" />
         <XAxis type="number" {...axis} tickFormatter={(v) => `${v} g`} />
         <YAxis type="category" dataKey="name" {...yAxis} width={130} tick={{ fontSize: 11, fill: '#475569' }} />
-        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(15,42,74,0.05)' }} />
+        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(21,10,53,0.05)' }} />
         <Bar dataKey="avgDelay" fill={SINGLE_SERIES_COLOR} radius={[0, 4, 4, 0]} barSize={16}>
           <LabelList dataKey="avgDelay" position="right" formatter={(v: unknown) => `${v} gün`} style={{ fontSize: 11, fill: '#334155' }} />
         </Bar>
@@ -81,7 +81,7 @@ export function AccuracyChart({ data }: { data: AccuracyRow[] }) {
         <CartesianGrid vertical={false} stroke="#eef2f6" />
         <XAxis dataKey="label" {...axis} />
         <YAxis {...yAxis} width={64} tickFormatter={(v) => formatTLCompact(Number(v))} />
-        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(15,42,74,0.05)' }} />
+        <Tooltip content={<Tip />} cursor={{ fill: 'rgba(21,10,53,0.05)' }} />
         {ACCURACY_SERIES.map((s) => <Bar key={s.key} dataKey={s.key} fill={s.color} radius={[4, 4, 0, 0]} />)}
       </BarChart>
     </ResponsiveContainer>

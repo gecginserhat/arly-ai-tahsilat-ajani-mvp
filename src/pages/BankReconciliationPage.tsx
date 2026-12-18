@@ -143,7 +143,7 @@ function TxCard({ tx, suggestions, onManual, tour }: { tx: BankTransaction; sugg
     if (tx.amount < total - 0.01) toast('Kısmi ödeme olarak işlendi', `Kalan ${formatTL(round2(total - tx.amount))} açık bakiye olarak duruyor.`, 'bilgi')
   }
   return (
-    <article data-tour={tour} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,42,74,0.04)] transition hover:shadow-md">
+    <article data-tour={tour} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(21,10,53,0.04)] transition hover:shadow-md">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto] lg:items-start">
         <div className="flex items-start justify-between gap-3 lg:block">
           <TxHeader tx={tx} />

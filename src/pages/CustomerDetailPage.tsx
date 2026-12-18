@@ -70,8 +70,7 @@ export default function CustomerDetailPage() {
     <div className="space-y-5">
       <Link to="/musteriler" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline"><ArrowLeft className="h-4 w-4" /> Müşteriler</Link>
 
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,42,74,0.04),0_4px_16px_-8px_rgba(15,42,74,0.08)]">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-gradient-to-br from-accent-100 to-brand-100 opacity-60 blur-2xl" aria-hidden />
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(21,10,53,0.04),0_4px_16px_-8px_rgba(21,10,53,0.08)]">
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <ScoreRing score={insight.score} segment={insight.segment} size={64} />

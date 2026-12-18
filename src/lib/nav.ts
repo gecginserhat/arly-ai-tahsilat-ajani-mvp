@@ -37,12 +37,16 @@ export interface NavGroup {
 }
 
 /** Grup renkleri — Tailwind sınıfları sabit metin olmalı */
-export const HUE_CLASSES: Record<NavHue, { tile: string; active: string; badge: string; activeBadge: string; bar: string; title: string }> = {
-  cyan: { tile: 'bg-cyan-400/12 text-cyan-300', active: 'bg-gradient-to-br from-cyan-400 to-sky-500 text-white shadow-lg shadow-cyan-500/40', badge: 'bg-cyan-400/15 text-cyan-200', activeBadge: 'bg-cyan-300 text-night-950', bar: 'from-cyan-300 to-sky-500', title: 'text-cyan-300/80' },
-  amber: { tile: 'bg-amber-400/12 text-amber-300', active: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-500/40', badge: 'bg-amber-400/15 text-amber-200', activeBadge: 'bg-amber-300 text-night-950', bar: 'from-amber-300 to-orange-500', title: 'text-amber-300/80' },
-  emerald: { tile: 'bg-emerald-400/12 text-emerald-300', active: 'bg-gradient-to-br from-emerald-400 to-teal-500 text-white shadow-lg shadow-emerald-500/40', badge: 'bg-emerald-400/15 text-emerald-200', activeBadge: 'bg-emerald-300 text-night-950', bar: 'from-emerald-300 to-teal-500', title: 'text-emerald-300/80' },
-  fuchsia: { tile: 'bg-fuchsia-400/12 text-fuchsia-300', active: 'bg-gradient-to-br from-fuchsia-400 to-violet-500 text-white shadow-lg shadow-fuchsia-500/40', badge: 'bg-fuchsia-400/15 text-fuchsia-200', activeBadge: 'bg-fuchsia-300 text-night-950', bar: 'from-fuchsia-300 to-violet-500', title: 'text-fuchsia-300/80' },
+/** Tüm gruplar marka paletini kullanır: koyu zeminde lavanta vurgu, gradyan yok */
+const LAVENDER = {
+  tile: 'bg-white/[0.06] text-brand-300',
+  active: 'bg-brand-500 text-night-950',
+  badge: 'bg-white/10 text-brand-100',
+  activeBadge: 'bg-brand-500 text-night-950',
+  bar: 'bg-brand-500',
+  title: 'text-brand-300/80',
 }
+export const HUE_CLASSES: Record<NavHue, typeof LAVENDER> = { cyan: LAVENDER, amber: LAVENDER, emerald: LAVENDER, fuchsia: LAVENDER }
 
 export const NAV_GROUPS: NavGroup[] = [
   {

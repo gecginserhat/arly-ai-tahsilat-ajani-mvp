@@ -7,7 +7,7 @@ interface NavListProps {
   onNavigate?: () => void
 }
 
-/** Yan menü listesi: her grup kendi rengini taşır, bekleyen işler rozetle görünür */
+/** Yan menü listesi: aktif ekran lavanta ile işaretlenir, bekleyen işler rozetle görünür */
 export function NavList({ onNavigate }: NavListProps) {
   const counts = useNavCounts()
   return (
@@ -17,7 +17,7 @@ export function NavList({ onNavigate }: NavListProps) {
         return (
           <div key={group.title}>
             <p className={`mb-1 flex items-center gap-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] ${hue.title}`}>
-              <span className={`h-1 w-1 rounded-full bg-gradient-to-r ${hue.bar}`} aria-hidden />
+              <span className={`h-1 w-1 rounded-full ${hue.bar}`} aria-hidden />
               {group.title}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -32,14 +32,14 @@ export function NavList({ onNavigate }: NavListProps) {
                       className={({ isActive }) =>
                         `group relative flex items-center gap-2.5 rounded-xl py-[5px] pl-2 pr-2.5 text-[13.5px] transition-all duration-200 ${
                           isActive
-                            ? 'bg-gradient-to-r from-white/[0.12] to-white/[0.03] font-medium text-white ring-1 ring-inset ring-white/10'
-                            : 'text-indigo-100/70 hover:translate-x-0.5 hover:bg-white/[0.05] hover:text-white'
+                            ? 'bg-white/[0.08] font-medium text-white'
+                            : 'text-brand-100/70 hover:translate-x-0.5 hover:bg-white/[0.05] hover:text-white'
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          {isActive && <span className={`absolute -left-3 inset-y-1.5 w-1 rounded-r-full bg-gradient-to-b ${hue.bar} shadow-[0_0_12px_2px] shadow-current`} aria-hidden />}
+                          {isActive && <span className={`absolute -left-3 inset-y-1.5 w-1 rounded-r-full ${hue.bar}`} aria-hidden />}
                           <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${isActive ? hue.active : `${hue.tile} group-hover:scale-105`}`}>
                             <Icon className="h-[15px] w-[15px]" aria-hidden />
                           </span>

@@ -89,23 +89,21 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Karşılama: ajanın sabah özeti + tek kahraman rakam */}
-      <section data-tour="ozet" className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-violet-800 p-6 text-white shadow-lg shadow-brand-900/20 sm:p-7">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-full w-1/2 opacity-[0.07]" aria-hidden style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '18px 18px' }} />
+      <section data-tour="ozet" className="relative overflow-hidden rounded-2xl bg-night-950 p-6 text-white sm:p-7">
         <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-accent-200 ring-1 ring-white/15">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-200 ring-1 ring-white/15">
               <Sparkles className="h-3.5 w-3.5" aria-hidden /> Ajanın sabah özeti
             </p>
             <h1 className="mt-3 text-xl font-semibold leading-snug sm:text-2xl">
-              {customers.length} müşteri tarandı. <span className="bg-gradient-to-r from-accent-300 to-fuchsia-300 bg-clip-text text-transparent">{todoTotal} iş</span> sizi bekliyor.
+              {customers.length} müşteri tarandı. <span className="text-brand-400">{todoTotal} iş</span> sizi bekliyor.
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-100/80">
               {counts['/onay-kuyrugu']} mesaj taslağı hazır, {counts['/gelen-cevaplar']} müşteri cevabı okundu ve sınıflandırıldı, {counts['/banka-mutabakati']} banka hareketi için eşleşme önerisi var.
               Hiçbir mesaj sizin onayınız olmadan gönderilmez.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Link to="/onay-kuyrugu" className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent-400 px-4 text-sm font-semibold text-brand-950 shadow-lg shadow-accent-500/30 transition hover:bg-accent-300 active:scale-[0.98]">
+              <Link to="/onay-kuyrugu" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-semibold text-night-950 transition hover:bg-brand-400 active:scale-[0.98]">
                 <ClipboardCheck className="h-4 w-4" aria-hidden /> Onay kuyruğunu aç
               </Link>
               <Link to="/arama-listesi" className="inline-flex h-10 items-center gap-2 rounded-lg bg-white/10 px-4 text-sm font-medium text-white ring-1 ring-white/20 transition hover:bg-white/15">
@@ -113,7 +111,7 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
-          <div className="rounded-xl bg-white/[0.06] p-5 ring-1 ring-white/10 backdrop-blur-sm">
+          <div className="rounded-xl bg-white/[0.06] p-5 ring-1 ring-white/10">
             <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-brand-200">
               <TrendingUp className="h-3.5 w-3.5" aria-hidden /> Önümüzdeki 30 günde beklenen nakit
             </p>

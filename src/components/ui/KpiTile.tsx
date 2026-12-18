@@ -30,7 +30,7 @@ export function KpiTile({ label, value, icon: Icon, hint, delta, deltaLabel, upI
   const good = !flat && (delta! > 0) === upIsGood
   const DeltaIcon = flat ? Minus : delta! > 0 ? ArrowUpRight : ArrowDownRight
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,42,74,0.04),0_4px_16px_-8px_rgba(15,42,74,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(15,42,74,0.25)]">
+    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(21,10,53,0.04),0_4px_16px_-8px_rgba(21,10,53,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(21,10,53,0.25)]">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-slate-500">{label}</p>
         <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${a.chip}`}>
