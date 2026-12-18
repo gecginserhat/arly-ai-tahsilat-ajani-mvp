@@ -16,7 +16,7 @@ export function Sidebar() {
       <div className="relative px-4 pb-3">
         <DailyProgress />
       </div>
-      <div className="relative flex-1 overflow-y-auto px-4 pb-4 scrollbar-thin">
+      <div data-tour="menu" className="relative flex-1 overflow-y-auto px-4 pb-4 scrollbar-thin">
         <NavList />
       </div>
       <div className="relative space-y-2.5 border-t border-white/10 p-3">

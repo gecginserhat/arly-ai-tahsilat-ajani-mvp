@@ -81,8 +81,8 @@ export default function BankReconciliationPage() {
           <Card><EmptyState icon={CheckCheck} title="Tüm banka hareketleri eşleşti" description="Yeni hareket geldiğinde ajan öneriyi burada hazırlar." /></Card>
         ) : (
           <div className="space-y-3 stagger">
-            {unmatched.map((tx) => (
-              <TxCard key={tx.id} tx={tx} suggestions={suggestions.get(tx.id) ?? []} onManual={(suggestion) => setManual({ tx, suggestion })} />
+            {unmatched.map((tx, i) => (
+              <TxCard key={tx.id} tour={i === 0 ? 'banka' : undefined} tx={tx} suggestions={suggestions.get(tx.id) ?? []} onManual={(suggestion) => setManual({ tx, suggestion })} />
             ))}
           </div>
         )
@@ -132,7 +132,7 @@ function SuggestionBlock({ s, primary }: { s: MatchCandidate; primary?: boolean 
   )
 }
 
-function TxCard({ tx, suggestions, onManual }: { tx: BankTransaction; suggestions: MatchCandidate[]; onManual: (s?: MatchCandidate) => void }) {
+function TxCard({ tx, suggestions, onManual, tour }: { tx: BankTransaction; suggestions: MatchCandidate[]; onManual: (s?: MatchCandidate) => void; tour?: string }) {
   const [showAlt, setShowAlt] = useState(false)
   const invoices = useInvoiceMap()
   const best = suggestions[0]
@@ -143,7 +143,7 @@ function TxCard({ tx, suggestions, onManual }: { tx: BankTransaction; suggestion
     if (tx.amount < total - 0.01) toast('Kısmi ödeme olarak işlendi', `Kalan ${formatTL(round2(total - tx.amount))} açık bakiye olarak duruyor.`, 'bilgi')
   }
   return (
-    <article className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,42,74,0.04)] transition hover:shadow-md">
+    <article data-tour={tour} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,42,74,0.04)] transition hover:shadow-md">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto] lg:items-start">
         <div className="flex items-start justify-between gap-3 lg:block">
           <TxHeader tx={tx} />

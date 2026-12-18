@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { useStore } from '../../store/useStore'
 import { Skeleton } from '../ui/Skeleton'
 import { Toaster } from '../ui/Toaster'
+import { Onboarding } from '../onboarding/Onboarding'
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { DemoBanner } from './DemoBanner'
@@ -63,6 +64,7 @@ export function AppLayout() {
       <MobileDrawer open={drawerOpen} onClose={closeMenu} />
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <Toaster />
+      <Onboarding />
     </div>
   )
 }

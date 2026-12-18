@@ -57,7 +57,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 2
+export const DATA_VERSION = 3
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -578,7 +578,7 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
   // ------------------------------------------------------------ denetim kaydı
   const audit: AuditEntry[] = []
   const log = (date: ISODate, h: number, m: number, actorId: string, action: string, entity: string, detail: string, entityId?: string) =>
-    audit.push({ id: uid('log'), at: at(date, h, m), actorId, action, entity, entityId, detail })
+    audit.push({ id: uid('log'), at: at(date, h, m), actorId, action, entity, entityId, detail, seeded: true })
   for (const msg of messages.filter((x) => x.direction === 'giden' && x.channel !== 'phone' && x.at >= addDays(today, -14))) {
     const c = customers.find((x) => x.id === msg.customerId)!
     log(msg.at.slice(0, 10), Number(msg.at.slice(11, 13)), Math.max(0, Number(msg.at.slice(14, 16)) - 3), msg.authorId ?? 'u2', 'Taslak onaylandı', 'Mesaj', `${c.shortName} · ${msg.channel === 'email' ? 'E-posta' : msg.channel === 'sms' ? 'SMS' : 'WhatsApp'}`, msg.id)

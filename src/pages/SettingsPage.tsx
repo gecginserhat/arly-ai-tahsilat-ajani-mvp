@@ -1,7 +1,8 @@
 import {
-  Bot, Clock, Database, Download, Eye, EyeOff, KeyRound, Loader2, PlugZap, RotateCcw, Save, Scale, ShieldCheck, Sparkles, Trash2, TriangleAlert, UserRound,
+  Bot, Clock, Database, Download, Eye, EyeOff, GraduationCap, KeyRound, ListChecks, PlayCircle, Loader2, PlugZap, RotateCcw, Save, Scale, ShieldCheck, Sparkles, Trash2, TriangleAlert, UserRound,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Avatar } from '../components/ui/Avatar'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -13,6 +14,7 @@ import { ROLE_LABEL } from '../data/customers'
 import { AI_MODELS, DEFAULT_AI_MODEL } from '../engine/ai'
 import { nextSendSlot } from '../engine/compliance'
 import { formatDateTime } from '../lib/format'
+import { useOnboarding } from '../store/onboarding'
 import { toast } from '../store/toast'
 import { useStore } from '../store/useStore'
 import type { Settings } from '../types'
@@ -29,9 +31,10 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
           <RulesCard />
-          <AiCard />
+          <div data-tour="yapay-zeka"><AiCard /></div>
         </div>
         <div className="min-w-0 space-y-5">
+          <GuideCard />
           <UserCard />
           <ComplianceCard />
           <DataCard />
@@ -230,6 +233,27 @@ function Guarantee({ icon: Icon, title, children }: { icon: typeof Bot; title: s
       <p className="flex items-center gap-1.5 font-semibold text-slate-800"><Icon className="h-3.5 w-3.5 text-brand-600" aria-hidden /> {title}</p>
       <p className="mt-1 leading-relaxed">{children}</p>
     </div>
+  )
+}
+
+// ───────────────────────── Kullanım rehberi ─────────────────────────
+
+function GuideCard() {
+  const navigate = useNavigate()
+  const hidden = useOnboarding((s) => s.checklistHidden)
+  const { startTour, showChecklist } = useOnboarding.getState()
+  return (
+    <Card icon={GraduationCap} title="Kullanım rehberi" subtitle="Ekranları tanıtan kısa tur ve ilk adımlar listesi">
+      <div className="space-y-2">
+        <Button variant="secondary" icon={PlayCircle} className="w-full" onClick={() => { navigate('/'); startTour() }}>Turu yeniden başlat</Button>
+        <Button
+          variant="ghost" icon={ListChecks} className="w-full"
+          onClick={() => { showChecklist(); navigate('/'); toast('İlk adımlar listesi genel bakışa eklendi', 'Liste bu andan sonraki işlemlerinizi sayar.', 'bilgi') }}
+        >
+          {hidden ? 'İlk adımlar listesini geri getir' : 'İlk adımlar listesini sıfırla'}
+        </Button>
+      </div>
+    </Card>
   )
 }
 

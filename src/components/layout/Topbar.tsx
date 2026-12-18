@@ -1,5 +1,6 @@
-import { Menu, Search } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { CircleHelp, Menu, Search } from 'lucide-react'
+import { useOnboarding } from '../../store/onboarding'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { findNavItem } from '../../lib/nav'
 import { formatLongDate } from '../../lib/format'
 import { useStore } from '../../store/useStore'
@@ -20,6 +21,8 @@ export function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; o
   const current = findNavItem(pathname) ?? (pathname.startsWith('/musteriler') ? findNavItem('/musteriler') : undefined)
   const user = useStore((s) => s.team.find((t) => t.id === s.settings.currentUserId)!)
   const now = new Date()
+  const navigate = useNavigate()
+  const startTour = useOnboarding((s) => s.startTour)
   const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
 
   return (
@@ -48,6 +51,15 @@ export function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; o
           <Search className="h-4 w-4" aria-hidden />
           <span className="hidden flex-1 text-left sm:inline">Müşteri, fatura ara…</span>
           <kbd className="hidden rounded border border-slate-300 bg-white px-1.5 text-[10px] font-medium text-slate-500 sm:inline">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+        </button>
+        <button
+          type="button"
+          onClick={() => { navigate('/'); startTour() }}
+          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+          aria-label="Nasıl kullanılır? Turu başlat"
+          title="Nasıl kullanılır?"
+        >
+          <CircleHelp className="h-5 w-5" aria-hidden />
         </button>
         <Notifications />
         <div className="hidden h-8 w-px bg-slate-200 sm:block" aria-hidden />

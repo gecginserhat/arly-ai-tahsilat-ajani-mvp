@@ -21,6 +21,7 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FORECAST_SERIES } from '../components/charts/series'
 import { ScoreRing, SegmentBadge } from '../components/domain/indicators'
+import { GettingStarted } from '../components/onboarding/GettingStarted'
 import { Avatar } from '../components/ui/Avatar'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -88,7 +89,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Karşılama: ajanın sabah özeti + tek kahraman rakam */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-violet-800 p-6 text-white shadow-lg shadow-brand-900/20 sm:p-7">
+      <section data-tour="ozet" className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-violet-800 p-6 text-white shadow-lg shadow-brand-900/20 sm:p-7">
         <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute bottom-0 right-0 h-full w-1/2 opacity-[0.07]" aria-hidden style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '18px 18px' }} />
         <div className="relative grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center">
@@ -139,6 +140,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      <GettingStarted />
 
       {/* KPI kartları */}
       <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

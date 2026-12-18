@@ -78,7 +78,7 @@ export default function CallListPage() {
             const c = customers.get(x.customerId)!
             const ins = insights.get(c.id)!
             return (
-              <li key={x.customerId} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5">
+              <li key={x.customerId} data-tour={idx === 0 ? 'arama' : undefined} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                   <div className="flex min-w-0 flex-1 items-start gap-4">
                     <div className="flex flex-col items-center gap-1">

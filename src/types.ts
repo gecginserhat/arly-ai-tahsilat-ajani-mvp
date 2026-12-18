@@ -238,6 +238,8 @@ export interface AuditEntry {
   entity: string
   entityId?: string
   detail: string
+  /** Örnek veriyle gelen kayıt (kullanıcının yaptığı bir iş değil) */
+  seeded?: boolean
 }
 
 export type DunningAction = 'mesaj' | 'arama' | 'resmi_yazi'

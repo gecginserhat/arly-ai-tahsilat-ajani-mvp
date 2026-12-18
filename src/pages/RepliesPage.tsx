@@ -109,7 +109,7 @@ export default function RepliesPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-          <ul className={`stagger space-y-2 ${mobileDetail ? 'hidden lg:block' : ''}`}>
+          <ul data-tour="cevaplar" className={`stagger space-y-2 ${mobileDetail ? 'hidden lg:block' : ''}`}>
             {list.map((r) => {
               const c = customers.get(r.customerId)!
               const label = effectiveLabel(r)

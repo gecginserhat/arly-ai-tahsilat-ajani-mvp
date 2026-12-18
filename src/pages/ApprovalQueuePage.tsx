@@ -131,7 +131,7 @@ export default function ApprovalQueuePage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
           {/* Liste */}
-          <ul className={`stagger space-y-2 ${mobileDetail ? 'hidden lg:block' : ''}`} aria-label="Taslaklar">
+          <ul data-tour="taslaklar" className={`stagger space-y-2 ${mobileDetail ? 'hidden lg:block' : ''}`} aria-label="Taslaklar">
             {list.map((d) => {
               const c = customers.get(d.customerId)!
               const issues = issuesById.get(d.id) ?? []
