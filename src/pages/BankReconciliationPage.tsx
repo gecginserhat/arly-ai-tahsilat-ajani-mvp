@@ -145,8 +145,8 @@ function TxCard({ tx, suggestions, onManual, tour }: { tx: BankTransaction; sugg
   }
   return (
     <article data-tour={tour} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(21,10,53,0.04)] transition hover:shadow-md">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto] lg:items-start">
-        <div className="flex items-start justify-between gap-3 lg:block">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto] lg:items-start">
+        <div className="flex min-w-0 items-start justify-between gap-3 lg:block">
           <TxHeader tx={tx} />
           <p className="shrink-0 text-lg font-bold tabular text-emerald-700 lg:mt-2">+{formatTL(tx.amount)}</p>
         </div>

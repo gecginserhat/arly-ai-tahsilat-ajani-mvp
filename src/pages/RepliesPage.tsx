@@ -251,14 +251,14 @@ function ReplyDetail({ reply, onBack, onDone }: { reply: InboundReply; onBack: (
       <Card>
         <div className="flex flex-wrap items-center gap-3">
           <Avatar name={c.shortName} id={c.id} size="lg" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-48">
             <div className="flex flex-wrap items-center gap-2">
               <Link to={`/musteriler/${c.id}`} className="text-base font-semibold text-slate-900 hover:text-brand-700 hover:underline">{c.name}</Link>
               <SegmentBadge segment={ins.segment} withLabel />
             </div>
             <p className="text-sm text-slate-500">{c.contactName} · {c.contactTitle}</p>
           </div>
-          <div className="text-right">
+          <div className="ml-auto text-right">
             <p className="text-xs text-slate-500">Açık bakiye</p>
             <p className="text-lg font-semibold tabular text-slate-900">{formatTL(ins.open)}</p>
             {ins.overdue > 0 && <p className="text-xs tabular text-rose-700">{formatTL(ins.overdue)} vadesi geçmiş</p>}
