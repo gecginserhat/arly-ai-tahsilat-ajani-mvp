@@ -30,6 +30,11 @@ const THREAT_PATTERNS: [RegExp, string][] = [
 
 const LEGAL_PATTERNS = /(yasal (yol|süreç|takip)|hukuki (süreç|işlem))\p{L}*/iu
 
+/** Metindeki baskı/tehdit ifadeleri (onayı engeller) ve yasal süreç ifadesi (uyarı) */
+export function riskyLanguage(body: string): { threats: string[]; legal: boolean } {
+  return { threats: THREAT_PATTERNS.filter(([re]) => re.test(body)).map(([, label]) => label), legal: LEGAL_PATTERNS.test(body) }
+}
+
 export interface ComplianceInput {
   body: string
   channel: Channel
@@ -101,14 +106,14 @@ export function checkCompliance(input: ComplianceInput): ComplianceIssue[] {
     }
   }
 
-  const threats = THREAT_PATTERNS.filter(([re]) => re.test(input.body)).map(([, label]) => label)
+  const { threats, legal } = riskyLanguage(input.body)
   if (threats.length) {
     issues.push({
       code: 'tehdit',
       level: 'engel',
       message: `Tehditkâr veya baskı içeren ifade: ${threats.join(', ')}. Tahsilat mesajlarında bu tür ifadeler kullanılmamalı.`,
     })
-  } else if (LEGAL_PATTERNS.test(input.body)) {
+  } else if (legal) {
     issues.push({
       code: 'yasal_ifade',
       level: 'uyari',

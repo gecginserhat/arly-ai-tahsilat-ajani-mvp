@@ -1,6 +1,7 @@
 import { ChartColumn, Clock, Download, Gauge, Target, TrendingUp, Users } from 'lucide-react'
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { ACCURACY_SERIES, FLOW_SERIES, SINGLE_SERIES_COLOR } from '../components/charts/series'
+import { ImpactCard } from '../components/domain/ImpactCard'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { tdCls, thCls } from '../components/ui/form'
@@ -81,6 +82,8 @@ export default function ReportsPage() {
         <Mini icon={Gauge} label="CEI · 90 gün" value={formatPercent(kpis.cei)} hint="tahsilat etkinliği" />
         <Mini icon={TrendingUp} label="Tahsilat / fatura" value={formatPercent(rate * 100)} hint={`tamamlanan ${full.length} ay`} />
       </section>
+
+      <ImpactCard />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <ChartCard title="Faturalanan ve tahsil edilen" subtitle="Aylık, KDV dahil" icon={ChartColumn} legend={FLOW_SERIES} height={260}

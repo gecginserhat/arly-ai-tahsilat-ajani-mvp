@@ -72,7 +72,7 @@ Yalnızca **müşteri cevabının gelmesi** ve **havalenin düşmesi** simülasy
 | 10 | Faturalar | Filtre, sıralama, ödeme geçmişi, CSV dışa aktarma |
 | 11 | İçe aktarma | Excel / CSV yükleme, Logo / Mikro / Netsis benzeri örnek dosyalar, sütun eşleştirme, önizleme |
 | 12 | Hatırlatma akışları | Segment başına adım planı ve düzenlenebilir mesaj şablonları |
-| 13 | Raporlar | Tahsilat, DSO eğilimi, en çok geciken müşteriler, tahmin isabeti |
+| 13 | Raporlar | Tahsilat, DSO eğilimi, en çok geciken müşteriler, tahmin isabeti; "Arly'nin katkısı" (düzenlenmeden onaylanan taslak, durdurulan riskli mesaj, değiştirilmeden kabul edilen cevap okuması, tek tıkla hazır banka hareketi) |
 | 14 | Ekip ve görevler | Kişi bazında portföy ve iş yükü, görevler, müşteri atamaları |
 | 15 | Ayarlar ve uyum | Gönderim kuralları, demo kullanıcısı, uyum ilkeleri, yapay zekâ, veri sıfırlama |
 | 16 | Denetim kaydı | Kim, ne zaman, ne yaptı; filtre ve CSV dışa aktarma |

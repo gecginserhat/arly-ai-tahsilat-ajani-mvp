@@ -128,6 +128,8 @@ export interface BankTransaction {
   bank: string
   /** Kullanıcı tarafından onaylanmış eşleşme */
   matchedInvoiceIds: string[]
+  /** Eşleşme ajanın ilk önerisiyle mi, elle mi yapıldı (yalnızca uygulamada yapılan eşleşmeler) */
+  matchedVia?: 'oneri' | 'elle'
   status: 'eslesmedi' | 'eslesti' | 'yok_sayildi'
 }
 

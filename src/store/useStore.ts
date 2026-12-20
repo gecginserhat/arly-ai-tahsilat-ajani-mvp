@@ -5,7 +5,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DATA_VERSION, generateDemoData, type DemoData } from '../data/seed'
-import { allocatePayment } from '../engine/bankMatch'
+import { allocatePayment, suggestMatches } from '../engine/bankMatch'
 import { CHEQUE_STATUS_LABEL } from '../engine/cheques'
 import { nextSendSlot } from '../engine/compliance'
 import { diffDays, toISODate } from '../engine/dates'
@@ -312,8 +312,11 @@ export const useStore = create<AppState>()(
           const tx = s.bankTransactions.find((t) => t.id === txId)
           if (!tx) return
           const allocation = allocatePayment(tx.amount, s.invoices.filter((i) => invoiceIds.includes(i.id)))
+          // Ajanın ilk önerisiyle aynı faturalar mı seçildi? (Katkı panelindeki "öneriyle eşleşen" oranı için)
+          const top = suggestMatches(tx, s.invoices, s.customers)[0]
+          const matchedVia: 'oneri' | 'elle' = top && top.invoiceIds.length === invoiceIds.length && top.invoiceIds.every((id) => invoiceIds.includes(id)) ? 'oneri' : 'elle'
           set({
-            bankTransactions: s.bankTransactions.map((t) => (t.id === txId ? { ...t, status: 'eslesti', matchedInvoiceIds: invoiceIds } : t)),
+            bankTransactions: s.bankTransactions.map((t) => (t.id === txId ? { ...t, status: 'eslesti', matchedInvoiceIds: invoiceIds, matchedVia } : t)),
             invoices: s.invoices.map((inv) => {
               const a = allocation.find((x) => x.invoiceId === inv.id)
               return a ? { ...inv, payments: [...inv.payments, { id: newId('pay'), date: tx.date, amount: round2(a.amount), method: 'havale', bankTxId: tx.id }] } : inv

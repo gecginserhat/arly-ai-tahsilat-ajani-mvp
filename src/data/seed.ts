@@ -58,7 +58,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 8
+export const DATA_VERSION = 9
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -556,6 +556,32 @@ export function generateDemoData(today: ISODate = demoToday(), seed = 20261218):
         body: gen.body.replace('Saygılarımızla', 'Aksi halde dosyanız avukatımıza iletilecek ve icra takibi başlatılacaktır.\n\nSaygılarımızla'),
         createdAt: draftTime(drafts.length), reason: `Akış ${segments.get(c.id)} · ${upperFirst(relativeToDue(invs[0].dueDate, today))}: resmi ödeme talebi · Burak Tunalı düzenledi`,
         status: 'bekliyor', edited: true,
+      })
+    }
+  }
+
+  // Geçmiş: son 14 günde gönderilen her mesaj, onaylanmış bir taslaktan geldi (denetim kaydındaki
+  // "Taslak onaylandı" kayıtlarıyla aynı). Ayrı bir rastgele dizi kullanılır; diğer veri kaymaz.
+  {
+    const r3 = mulberry32(seed + 202)
+    const sentRecent = messages.filter((m) => m.direction === 'giden' && m.channel !== 'phone' && m.at >= addDays(today, -14))
+    for (const m of sentRecent) {
+      const at = m.at
+      drafts.push({
+        id: uid('tsl'), customerId: m.customerId, invoiceIds: m.invoiceIds, channel: m.channel as Channel, tone: 'net',
+        subject: m.subject, body: m.body, createdAt: `${at.slice(0, 11)}07:${String(10 + Math.floor(r3() * 40)).padStart(2, '0')}:00`,
+        reason: 'Akış: hatırlatma (geçmiş kayıt)', status: 'onaylandi', decidedBy: m.authorId ?? 'u2', decidedAt: at,
+        edited: r3() < 0.2,
+      })
+    }
+    const uludag = byShort('Uludağ Örme')
+    const inv = oldestOpen(uludag.id)[0]
+    if (inv) {
+      const gen = generateMessage({ customer: uludag, invoices: [inv], today: addDays(today, -4), sender: DEFAULT_SETTINGS.senderSignature }, 'net', 'whatsapp')
+      drafts.push({
+        id: uid('tsl'), customerId: uludag.id, invoiceIds: [inv.id], channel: 'whatsapp', tone: 'net', body: gen.body,
+        createdAt: at(addDays(today, -4), 7, 30), reason: 'Akış: gecikme bildirimi (geçmiş kayıt)', status: 'reddedildi',
+        decidedBy: 'u2', decidedAt: at(addDays(today, -4), 17, 50), rejectReason: 'Açık itiraz varken hatırlatma gönderilmemeli',
       })
     }
   }
