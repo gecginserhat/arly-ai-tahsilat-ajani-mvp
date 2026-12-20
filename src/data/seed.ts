@@ -26,7 +26,7 @@ import type {
   Task,
   TeamMember,
 } from '../types'
-import { addDays, addMonths, diffDays, endOfMonth, startOfMonth, toISODate } from '../engine/dates'
+import { addDays, addMonths, diffDays, endOfMonth, startOfMonth } from '../engine/dates'
 import { openAmount, round2 } from '../engine/invoices'
 import { collectionsBetween } from '../engine/metrics'
 import { classifyReply } from '../engine/replyParser'
@@ -34,6 +34,7 @@ import { paymentScore, scoreInputFor } from '../engine/scoring'
 import { DEFAULT_TEMPLATES, generateMessage } from '../engine/templates'
 import { DEFAULT_FLOWS, draftHold, draftReason, flowFor, nextDunningStep, relativeToDue } from '../engine/dunning'
 import { CUSTOMER_SEEDS, SECTOR_PRODUCTS, TEAM, type Profile } from './customers'
+import { demoToday } from '../lib/demoClock'
 
 export interface DemoData {
   version: number
@@ -57,7 +58,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 6
+export const DATA_VERSION = 7
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -93,7 +94,7 @@ const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase('tr-TR') + s.sli
 
 const THIRD_PARTY_DRAWERS = ['Yamanlar Yapı Malz. Ltd. Şti.', 'Kuzey Ege Nakliyat A.Ş.', 'Sarnıç Hırdavat Ltd. Şti.', 'Doğanbey Tarım Koop. (örnek)']
 
-export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 20261218): DemoData {
+export function generateDemoData(today: ISODate = demoToday(), seed = 20261218): DemoData {
   const rnd = mulberry32(seed)
   const randInt = (min: number, max: number) => Math.floor(rnd() * (max - min + 1)) + min
   const pick = <T,>(arr: T[]): T => arr[Math.floor(rnd() * arr.length)]

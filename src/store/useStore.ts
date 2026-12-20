@@ -35,15 +35,16 @@ import type {
   ContactChannel,
 } from '../types'
 import { toast } from './toast'
+import { demoNow, demoToday } from '../lib/demoClock'
 
 export const AGENT_ID = 'agent'
 
 const nowISO = () => {
-  const d = new Date()
+  const d = demoNow()
   const p = (n: number) => String(n).padStart(2, '0')
   return `${toISODate(d)}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
-const today = () => toISODate(new Date())
+const today = () => demoToday()
 let counter = Date.now() % 100000
 const newId = (prefix: string) => `${prefix}-${(counter++).toString(36)}`
 
@@ -114,7 +115,7 @@ export const useStore = create<AppState>()(
             const actor = actorId ?? s.settings.currentUserId
             const last = s.audit[0]
             // Aynı kişinin aynı kayıttaki ardışık düzenlemeleri (ör. şablona yazı yazmak) 2 dakika içinde tek kayıtta birleşir
-            if (last && last.action === action && (entityId ? last.entityId === entityId : last.detail === detail) && last.actorId === actor && Date.now() - new Date(last.at).getTime() < 120_000 && /güncellendi|değişti/.test(action))
+            if (last && last.action === action && (entityId ? last.entityId === entityId : last.detail === detail) && last.actorId === actor && demoNow().getTime() - new Date(last.at).getTime() < 120_000 && /güncellendi|değişti/.test(action))
               return { audit: [{ ...last, at: nowISO() }, ...s.audit.slice(1)] }
             return { audit: [{ id: newId('log'), at: nowISO(), actorId: actor, action, entity, entityId, detail }, ...s.audit] }
           }),
@@ -181,7 +182,7 @@ export const useStore = create<AppState>()(
           const s = get()
           const d = s.drafts.find((x) => x.id === id)
           if (!d) return
-          const now = new Date()
+          const now = demoNow()
           const slot = nextSendSlot(now, s.settings)
           const candidates = [d.scheduledFor && new Date(d.scheduledFor) > now ? new Date(d.scheduledFor) : undefined, slot, notBefore && notBefore > now ? notBefore : undefined]
           const scheduled = candidates.filter((x): x is Date => !!x).sort((a, b) => b.getTime() - a.getTime())[0]

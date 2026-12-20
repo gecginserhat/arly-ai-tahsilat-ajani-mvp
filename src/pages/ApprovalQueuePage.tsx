@@ -37,6 +37,7 @@ import { todayISO, useCustomerMap, useInsights, useInvoiceMap, useMemberName } f
 import { toast } from '../store/toast'
 import { useStore } from '../store/useStore'
 import type { Channel, Draft, Tone } from '../types'
+import { demoNow } from '../lib/demoClock'
 
 type View = 'bekleyen' | 'islenen'
 
@@ -71,15 +72,18 @@ export default function ApprovalQueuePage() {
 
   // Her taslak için uyum kontrolü (liste rozetleri için)
   const issuesById = useMemo(() => {
-    const now = new Date()
+    const now = demoNow()
     return new Map(
       pending.map((d) => [d.id, checkCompliance({ body: d.body, channel: d.channel, customerId: d.customerId, invoiceIds: d.invoiceIds, now, settings, messages, disputes, promises })]),
     )
   }, [pending, settings, messages, disputes, promises])
 
+  // Açılışta (ve seçili taslak işlenince) engeli ya da sıklık sınırı olmayan ilk taslak seçilir
   useEffect(() => {
-    if (!list.find((d) => d.id === selectedId)) setSelectedId(list[0]?.id)
-  }, [list, selectedId])
+    if (list.find((d) => d.id === selectedId)) return
+    const ready = view === 'bekleyen' ? list.find((d) => !hasBlocking(issuesById.get(d.id) ?? [])) : undefined
+    setSelectedId((ready ?? list[0])?.id)
+  }, [list, selectedId, view, issuesById])
 
   const selected = drafts.find((d) => d.id === selectedId)
   const blockedCount = [...issuesById.values()].filter(hasHardBlock).length
@@ -113,7 +117,7 @@ export default function ApprovalQueuePage() {
               <OctagonAlert className="h-3.5 w-3.5" aria-hidden /> {blockedCount} taslakta düzeltilmesi gereken engel var
             </span>
           )}
-          {nextSendSlot(new Date(), settings) && (
+          {nextSendSlot(demoNow(), settings) && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-amber-900 ring-1 ring-amber-200">
               <CalendarClock className="h-3.5 w-3.5" aria-hidden /> Gönderim saatleri dışındasınız; onaylananlar planlanır
             </span>
@@ -243,12 +247,13 @@ function DraftDetail({ draft, onBack, onDone }: { draft: Draft; onBack: () => vo
   }, [draft.body, draft.subject])
 
   const issues = useMemo(
-    () => checkCompliance({ body, channel: draft.channel, customerId: c.id, invoiceIds: draft.invoiceIds, now: new Date(), settings, messages, disputes, promises }),
+    () => checkCompliance({ body, channel: draft.channel, customerId: c.id, invoiceIds: draft.invoiceIds, now: demoNow(), settings, messages, disputes, promises }),
     [body, draft.channel, draft.invoiceIds, c.id, settings, messages, disputes, promises],
   )
   const blocked = hasHardBlock(issues)
+  const warnings = issues.filter((i) => i.level === 'uyari')
   const until = blockedUntil(issues)
-  const willSchedule = !!until || (draft.scheduledFor && new Date(draft.scheduledFor) > new Date()) || !!nextSendSlot(new Date(), settings)
+  const willSchedule = !!until || (draft.scheduledFor && new Date(draft.scheduledFor) > demoNow()) || !!nextSendSlot(demoNow(), settings)
   const lastOut = messages.filter((m) => m.customerId === c.id && m.direction === 'giden').sort((a, b) => (a.at < b.at ? 1 : -1))[0]
 
   const save = () => {
@@ -424,30 +429,34 @@ function DraftDetail({ draft, onBack, onDone }: { draft: Draft; onBack: () => vo
         {draft.status === 'planlandi' && draft.scheduledFor && (
           <p className="mt-4 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-800">Gönderim planlandı: {formatDateTime(draft.scheduledFor)}</p>
         )}
+        {editable && (
+          <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-slate-500">
+              {blocked ? (
+                <span className="font-medium text-rose-700">Engelleyici uyarıyı düzeltmeden onaylanamaz.</span>
+              ) : until ? (
+                <span className="font-medium text-amber-800">Sıklık sınırı nedeniyle {formatDateTime(toLocal(until))} için planlanır.</span>
+              ) : warnings.length ? (
+                <span className="font-medium text-amber-800">
+                  {warnings.length > 1 ? `${warnings.length} uyarı var. ` : ''}{warnings[0].message} Okuyup yine de onaylayabilirsiniz{willSchedule ? '; uygun saate planlanır' : ''}.
+                </span>
+              ) : willSchedule ? (
+                'Onaylanınca uygun gönderim saatine planlanır.'
+              ) : (
+                'Onaylanınca hemen gönderilir (simülasyon).'
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="danger" icon={Ban} onClick={() => setRejectOpen(true)}>Reddet</Button>
+              {dirty && <Button icon={PencilLine} onClick={save}>Kaydet</Button>}
+              <Button variant="success" icon={willSchedule ? CalendarClock : Check} disabled={blocked} onClick={approve}>
+                {until ? `Sınır açılınca planla (${formatDate(toLocal(until))})` : willSchedule ? 'Onayla ve planla' : 'Onayla ve gönder'}
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
 
-      {editable && (
-        <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
-          <p className="text-xs text-slate-500">
-            {blocked ? (
-              <span className="font-medium text-rose-700">Engelleyici uyarıyı düzeltmeden onaylanamaz.</span>
-            ) : until ? (
-              <span className="font-medium text-amber-800">Sıklık sınırı nedeniyle {formatDateTime(toLocal(until))} için planlanır.</span>
-            ) : willSchedule ? (
-              'Onaylanınca uygun gönderim saatine planlanır.'
-            ) : (
-              'Onaylanınca hemen gönderilir (simülasyon).'
-            )}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="danger" icon={Ban} onClick={() => setRejectOpen(true)}>Reddet</Button>
-            {dirty && <Button icon={PencilLine} onClick={save}>Kaydet</Button>}
-            <Button variant="success" icon={willSchedule ? CalendarClock : Check} disabled={blocked} onClick={approve}>
-              {until ? `Sınır açılınca planla (${formatDate(toLocal(until))})` : willSchedule ? 'Onayla ve planla' : 'Onayla ve gönder'}
-            </Button>
-          </div>
-        </div>
-      )}
       {!editable && (
         <div className="flex items-center gap-2 text-sm text-slate-500">
           <Eye className="h-4 w-4" aria-hidden /> Bu taslak işlendi; yalnızca görüntüleniyor.

@@ -5,10 +5,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { TOUR_STEPS } from '../lib/onboarding'
+import { demoNow } from '../lib/demoClock'
 
 const p = (n: number) => String(n).padStart(2, '0')
 /** Denetim kaydıyla aynı biçimde yerel zaman (yyyy-mm-ddThh:mm:ss) */
-export function localNow(d = new Date()) {
+export function localNow(d = demoNow()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
 

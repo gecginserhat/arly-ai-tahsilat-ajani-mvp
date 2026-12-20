@@ -3,6 +3,7 @@
  * Para: 1.250.000,00 ₺ · Tarih: gg.aa.yyyy · Sayı: 1.250,5
  */
 import { parseDate } from '../engine/dates'
+import { demoNow } from './demoClock'
 
 const tlFormatter = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const tl0Formatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
@@ -53,7 +54,7 @@ export function formatTime(value: string): string {
 }
 
 /** "3 dk önce", "dün 14:20", "12.12.2026" */
-export function formatRelative(value: string, now = new Date()): string {
+export function formatRelative(value: string, now = demoNow()): string {
   const d = new Date(value)
   const diffMin = Math.round((now.getTime() - d.getTime()) / 60000)
   if (diffMin < 1 && diffMin > -1) return 'şimdi'

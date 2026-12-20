@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore'
 import { Avatar } from '../ui/Avatar'
 import { Logo } from '../ui/Logo'
 import { Notifications } from './Notifications'
+import { demoNow } from '../../lib/demoClock'
 
 function greeting(h: number) {
   if (h < 6) return 'İyi geceler'
@@ -20,7 +21,7 @@ export function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; o
   const { pathname } = useLocation()
   const current = findNavItem(pathname) ?? (pathname.startsWith('/musteriler') ? findNavItem('/musteriler') : undefined)
   const user = useStore((s) => s.team.find((t) => t.id === s.settings.currentUserId)!)
-  const now = new Date()
+  const now = demoNow()
   const navigate = useNavigate()
   const startTour = useOnboarding((s) => s.startTour)
   const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)

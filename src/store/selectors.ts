@@ -2,15 +2,16 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { buildCallList } from '../engine/callList'
-import { addDays, toISODate } from '../engine/dates'
+import { addDays } from '../engine/dates'
 import { cashForecast, type CustomerBehavior } from '../engine/forecast'
 import { daysOverdue, openAmount, round2 } from '../engine/invoices'
 import { aging, averageDelayDays, cei, dso, overdueAt, receivablesAt } from '../engine/metrics'
 import { paymentScore, scoreInputFor, type ScoreResult } from '../engine/scoring'
 import type { Segment } from '../types'
 import { useStore } from './useStore'
+import { demoToday } from '../lib/demoClock'
 
-export const todayISO = () => toISODate(new Date())
+export const todayISO = () => demoToday()
 
 export interface CustomerInsight extends ScoreResult {
   open: number

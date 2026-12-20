@@ -18,6 +18,7 @@ import { useOnboarding } from '../store/onboarding'
 import { toast } from '../store/toast'
 import { useStore } from '../store/useStore'
 import type { Settings } from '../types'
+import { demoNow } from '../lib/demoClock'
 
 type RuleKeys = 'sendWindowStart' | 'sendWindowEnd' | 'weekdaysOnly' | 'maxMessagesPerWeek' | 'minHoursBetween' | 'senderSignature'
 
@@ -59,7 +60,7 @@ function RulesCard() {
   const windowInvalid = form.sendWindowStart >= form.sendWindowEnd
   const set = <K extends RuleKeys>(k: K, v: Settings[K]) => setForm((f) => ({ ...f, [k]: v }))
 
-  const slot = useMemo(() => nextSendSlot(new Date(), { ...settings, ...form }), [settings, form])
+  const slot = useMemo(() => nextSendSlot(demoNow(), { ...settings, ...form }), [settings, form])
 
   const save = () => {
     if (windowInvalid) return

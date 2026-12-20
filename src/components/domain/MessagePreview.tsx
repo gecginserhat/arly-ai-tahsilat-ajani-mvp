@@ -1,5 +1,6 @@
 import { CheckCheck, Mail } from 'lucide-react'
 import type { Channel, Customer } from '../../types'
+import { demoNow } from '../../lib/demoClock'
 
 interface Props {
   channel: Channel
@@ -35,7 +36,7 @@ export function MessagePreview({ channel, subject, body, customer, sender }: Pro
         <div className={`relative max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm leading-relaxed shadow-sm ${wa ? 'bg-[#d9fdd3] text-slate-900' : 'bg-brand-600 text-white'}`}>
           <p className="whitespace-pre-wrap">{body}</p>
           <p className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${wa ? 'text-slate-500' : 'text-brand-100'}`}>
-            {new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+            {demoNow().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
             {wa && <CheckCheck className="h-3 w-3 text-sky-500" aria-hidden />}
           </p>
         </div>
