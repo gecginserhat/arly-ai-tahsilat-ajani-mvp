@@ -3,6 +3,7 @@ import {
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { HowItWorksBox } from '../components/domain/HowItWorks'
 import { Avatar } from '../components/ui/Avatar'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -32,7 +33,10 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-5">
           <RulesCard />
-          <div data-tour="yapay-zeka"><AiCard /></div>
+          <div data-tour="yapay-zeka" className="space-y-3">
+            <HowItWorksBox />
+            <AiCard />
+          </div>
         </div>
         <div className="min-w-0 space-y-5">
           <GuideCard />
