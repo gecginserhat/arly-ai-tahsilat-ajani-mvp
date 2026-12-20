@@ -18,12 +18,15 @@ export function formatTL0(value: number): string {
   return `${tl0Formatter.format(value)} ₺`
 }
 
-/** Kısa gösterim: 1,25 Mn ₺ / 845 B ₺ */
+/** Bölünmeyen boşluk: grafik eksenlerinde "2,3 Mn" ile "₺" ayrı satırlara düşmesin */
+const NB = '\u00a0'
+
+/** Kısa gösterim, her yerde aynı boşlukla: "1,5 Mn ₺" / "845 B ₺" / "950 ₺" */
 export function formatTLCompact(value: number): string {
   const abs = Math.abs(value)
-  if (abs >= 1_000_000) return `${numberFormatter.format(value / 1_000_000).replace(/(,\d)\d*/, '$1')} Mn ₺`
-  if (abs >= 1_000) return `${tl0Formatter.format(value / 1_000)} B ₺`
-  return `${tl0Formatter.format(value)} ₺`
+  if (abs >= 1_000_000) return `${numberFormatter.format(value / 1_000_000).replace(/(,\d)\d*/, '$1')}${NB}Mn${NB}₺`
+  if (abs >= 1_000) return `${tl0Formatter.format(value / 1_000)}${NB}B${NB}₺`
+  return `${tl0Formatter.format(value)}${NB}₺`
 }
 
 export function formatNumber(value: number): string {

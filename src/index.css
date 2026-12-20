@@ -112,3 +112,31 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Grafik animasyonu yalnızca süs: çubuk ve çizgiler son hâlleriyle çizilir (Recharts animasyonu kapalı),
+   bu efektler çalışmasa da grafik tamdır. Hareketi azalt tercihinde tamamen kapanır. */
+@keyframes chart-rise-y { from { transform: scaleY(0.04); } }
+@keyframes chart-rise-x { from { transform: scaleX(0.04); } }
+@keyframes chart-fade { from { opacity: 0; } }
+.chart-anim .recharts-bar-rectangle path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: chart-rise-y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.chart-anim-h .recharts-bar-rectangle path {
+  transform-origin: 0 50%;
+  animation-name: chart-rise-x;
+}
+.chart-anim .recharts-line-curve,
+.chart-anim .recharts-line-dots,
+.chart-anim .recharts-label-list {
+  animation: chart-fade 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-anim *,
+  .chart-anim *::before,
+  .chart-anim *::after {
+    animation: none !important;
+  }
+}
+

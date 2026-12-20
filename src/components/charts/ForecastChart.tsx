@@ -34,14 +34,14 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 export default function ForecastChart({ days }: { days: ForecastDay[] }) {
   const data = days.map((d) => ({ ...d, tick: formatDate(d.date).slice(0, 5) }))
   return (
-    <ResponsiveContainer width="100%" height={240}>
+    <ResponsiveContainer className="chart-anim" width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="18%">
         <CartesianGrid vertical={false} stroke="#eef2f6" />
         <XAxis dataKey="tick" tickLine={false} axisLine={{ stroke: '#e2e8f0' }} tick={{ fontSize: 11, fill: '#64748b' }} interval={4} />
         <YAxis tickLine={false} axisLine={false} width={64} tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={(v) => formatTLCompact(Number(v))} />
         <Tooltip content={<TooltipBox />} cursor={{ fill: 'rgba(21,10,53,0.05)' }} />
         {FORECAST_SERIES.map((s, i) => (
-          <Bar key={s.key} dataKey={s.key} stackId="a" fill={s.color} stroke="#fff" strokeWidth={1} radius={i === FORECAST_SERIES.length - 1 ? [4, 4, 0, 0] : 0} />
+          <Bar isAnimationActive={false} key={s.key} dataKey={s.key} stackId="a" fill={s.color} stroke="#fff" strokeWidth={1} radius={i === FORECAST_SERIES.length - 1 ? [4, 4, 0, 0] : 0} />
         ))}
       </BarChart>
     </ResponsiveContainer>

@@ -23,13 +23,13 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
 
 export default function AgingChart({ data, onSelect }: Props) {
   return (
-    <ResponsiveContainer width="100%" height={250}>
+    <ResponsiveContainer className="chart-anim" width="100%" height={250}>
       <BarChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: 8 }} barCategoryGap="22%">
         <CartesianGrid vertical={false} stroke="#eef2f6" />
         <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#e2e8f0' }} tick={{ fontSize: 12, fill: '#64748b' }} />
         <YAxis hide />
         <Tooltip content={<TooltipBox />} cursor={{ fill: 'rgba(21,10,53,0.04)' }} />
-        <Bar dataKey="amount" radius={[4, 4, 0, 0]} onClick={(d) => onSelect?.((d as unknown as AgingBucket).key)} style={{ cursor: onSelect ? 'pointer' : undefined }}>
+        <Bar isAnimationActive={false} dataKey="amount" radius={[4, 4, 0, 0]} onClick={(d) => onSelect?.((d as unknown as AgingBucket).key)} style={{ cursor: onSelect ? 'pointer' : undefined }}>
           {data.map((d) => (
             <Cell key={d.key} fill={AGING_COLORS[d.key]} />
           ))}
