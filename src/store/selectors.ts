@@ -91,7 +91,7 @@ export function useCallList() {
   const s = useStore(
     useShallow((st) => ({
       customers: st.customers, invoices: st.invoices, promises: st.promises, cheques: st.cheques,
-      disputes: st.disputes, messages: st.messages, callLogs: st.callLogs,
+      disputes: st.disputes, messages: st.messages, callLogs: st.callLogs, replies: st.replies,
     })),
   )
   const segments = useSegments()

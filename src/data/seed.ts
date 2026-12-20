@@ -32,7 +32,7 @@ import { collectionsBetween } from '../engine/metrics'
 import { classifyReply } from '../engine/replyParser'
 import { paymentScore, scoreInputFor } from '../engine/scoring'
 import { DEFAULT_TEMPLATES, generateMessage } from '../engine/templates'
-import { DEFAULT_FLOWS, flowFor, nextDunningStep } from '../engine/dunning'
+import { DEFAULT_FLOWS, draftHold, flowFor, nextDunningStep } from '../engine/dunning'
 import { CUSTOMER_SEEDS, SECTOR_PRODUCTS, TEAM, type Profile } from './customers'
 
 export interface DemoData {
@@ -57,7 +57,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 4
+export const DATA_VERSION = 5
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -487,10 +487,11 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
 
   // ------------------------------------------------------------ ajan taslakları (onay kuyruğu)
   const drafts: Draft[] = []
-  const repliedToday = new Set(replies.filter((r) => !r.handled).map((r) => r.customerId))
+  // Aktif sözü, açık bilgi isteği ya da işlenmemiş cevabı olan müşteriye taslak üretilmez
+  const held = (customerId: string) => !!draftHold(customerId, { promises, replies, today })
   const draftCandidates: { c: Customer; invs: Invoice[]; priority: number }[] = []
   for (const c of customers) {
-    if (repliedToday.has(c.id)) continue
+    if (held(c.id)) continue
     const relevant = oldestOpen(c.id, false).filter(
       (i) => !disputedInvoiceIds.has(i.id) && !promisedInvoiceIds.has(i.id) && !usedForBank.has(i.id) && i.dueDate <= addDays(today, 7),
     )
@@ -498,9 +499,6 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
     const overdue = relevant.filter((i) => i.dueDate < today)
     draftCandidates.push({ c, invs: overdue.length ? overdue : [relevant[0]], priority: overdue.length ? diffDays(overdue[0].dueDate, today) : -1 })
   }
-  // Ödemiş Yayla cevap verdiği için yukarıda atlandı; sıklık örneği için ayrıca ekle
-  const odemis = byShort('Ödemiş Yayla')
-  draftCandidates.push({ c: odemis, invs: oldestOpen(odemis.id).slice(0, 1), priority: 50 })
   const draftTime = (i: number) => at(today, 7, 10 + i * 4)
 
   draftCandidates
@@ -522,11 +520,15 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
         scheduledFor: ahead > 0 ? at(planned.date, 9, 30) : undefined,
       })
     })
-  // Bir uzmanın düzenlediği ve uyum kontrolüne takılan taslak
+  // Bir uzmanın düzenlediği ve uyum kontrolüne takılan taslak (dil kontrolü örneği).
+  // Kurala takılmayan, taslağı olmayan ve vadesi geçmiş faturası olan en riskli müşteri seçilir.
   {
-    const c = byShort('Gaziemir Yedek Parça')
-    const invs = oldestOpen(c.id).slice(0, 2)
-    if (invs.length && !drafts.some((d) => d.customerId === c.id)) {
+    const rank = { D: 0, C: 1, B: 2, A: 3 } as const
+    const c = customers
+      .filter((x) => !held(x.id) && !drafts.some((d) => d.customerId === x.id) && oldestOpen(x.id).some((i) => i.dueDate < today && !disputedInvoiceIds.has(i.id)))
+      .sort((a, b) => rank[segments.get(a.id) ?? 'B'] - rank[segments.get(b.id) ?? 'B'])[0]
+    const invs = c ? oldestOpen(c.id).filter((i) => i.dueDate < today && !disputedInvoiceIds.has(i.id) && !promisedInvoiceIds.has(i.id)).slice(0, 2) : []
+    if (c && invs.length) {
       const gen = generateMessage({ customer: c, invoices: invs, today, sender: DEFAULT_SETTINGS.senderSignature }, 'resmi', 'email')
       drafts.push({
         id: uid('tsl'), customerId: c.id, invoiceIds: invs.map((i) => i.id), channel: 'email', tone: 'resmi', subject: gen.subject,

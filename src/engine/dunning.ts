@@ -1,5 +1,5 @@
 /** Hatırlatma akışları: segment + vade durumuna göre sıradaki adım ve tarihi */
-import type { DunningFlow, DunningStep, ISODate, Invoice, Segment } from '../types'
+import type { DunningFlow, DunningStep, InboundReply, ISODate, Invoice, PaymentPromise, Segment, Task } from '../types'
 import { addDays, diffDays } from './dates'
 
 export const DEFAULT_FLOWS: DunningFlow[] = [
@@ -88,3 +88,36 @@ export function nextDunningStep(
 }
 
 export const DUNNING_ACTION_LABEL = { mesaj: 'Mesaj', arama: 'Telefonla arama', resmi_yazi: 'Resmi yazı' } as const
+
+export type DraftHoldCode = 'aktif_soz' | 'bilgi_istegi' | 'cevap_bekliyor'
+
+export interface DraftHold {
+  code: DraftHoldCode
+  message: string
+}
+
+export interface DraftHoldContext {
+  promises: PaymentPromise[]
+  replies: InboundReply[]
+  tasks?: Task[]
+  today: ISODate
+}
+
+/**
+ * Ajanın bu müşteriye hatırlatma taslağı üretmemesi gereken durumlar:
+ * - tarihi gelmemiş ya da bugünkü bekleyen ödeme sözü,
+ * - açık bilgi isteği (ekstre, fatura kopyası, mutabakat): işlenmemiş "bilgi isteği" cevabı ya da açık mutabakat görevi,
+ * - işlenmemiş herhangi bir müşteri cevabı (önce cevap okunmalı).
+ */
+export function draftHold(customerId: string, ctx: DraftHoldContext): DraftHold | undefined {
+  const promise = ctx.promises
+    .filter((p) => p.customerId === customerId && p.status === 'bekliyor' && p.promisedDate >= ctx.today)
+    .sort((a, b) => (a.promisedDate < b.promisedDate ? -1 : 1))[0]
+  if (promise) return { code: 'aktif_soz', message: `Aktif ödeme sözü var (${promise.promisedDate.split('-').reverse().join('.')})` }
+  const open = ctx.replies.filter((r) => r.customerId === customerId && !r.handled)
+  const infoReply = open.find((r) => (r.userLabel ?? r.agent.label) === 'bilgi_istegi')
+  const infoTask = ctx.tasks?.find((t) => t.customerId === customerId && t.status === 'acik' && t.type === 'mutabakat')
+  if (infoReply || infoTask) return { code: 'bilgi_istegi', message: 'Açık bilgi isteği var (ekstre / fatura kopyası / mutabakat)' }
+  if (open.length) return { code: 'cevap_bekliyor', message: 'İşlenmemiş müşteri cevabı var' }
+  return undefined
+}

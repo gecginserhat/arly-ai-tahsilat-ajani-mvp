@@ -14,7 +14,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ChannelBadge, ConfidenceMeter, SegmentBadge } from '../components/domain/indicators'
 import { Avatar } from '../components/ui/Avatar'
 import { Badge, type BadgeTone } from '../components/ui/Badge'
@@ -60,8 +60,10 @@ export default function RepliesPage() {
   const customers = useCustomerMap()
   const [view, setView] = useState<View>('bekleyen')
   const [labelFilter, setLabelFilter] = useState<ReplyLabel | 'hepsi'>('hepsi')
-  const [selectedId, setSelectedId] = useState<string>()
-  const [mobileDetail, setMobileDetail] = useState(false)
+  const [params] = useSearchParams()
+  const linked = params.get('cevap') ?? undefined
+  const [selectedId, setSelectedId] = useState<string | undefined>(linked)
+  const [mobileDetail, setMobileDetail] = useState(!!linked)
 
   const base = useMemo(() => replies.filter((r) => (view === 'bekleyen' ? !r.handled : r.handled)), [replies, view])
   const list = useMemo(() => base.filter((r) => labelFilter === 'hepsi' || effectiveLabel(r) === labelFilter), [base, labelFilter])

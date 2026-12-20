@@ -1,4 +1,4 @@
-import { Building2, CircleCheck, Clock, NotebookPen, Phone, PhoneCall, PhoneOff, Repeat, TriangleAlert, Handshake, Wallet } from 'lucide-react'
+import { ArrowRight, Building2, CircleCheck, Inbox, Clock, NotebookPen, Phone, PhoneCall, PhoneOff, Repeat, TriangleAlert, Handshake, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PriorityBar, ScoreRing, SegmentBadge } from '../components/domain/indicators'
@@ -92,6 +92,15 @@ export default function CallListPage() {
                       </div>
                       <p className="mt-0.5 text-sm text-slate-500">{c.contactName} · {c.contactTitle}</p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {x.unreadReplyId && (
+                          <Link
+                            to={`/gelen-cevaplar?cevap=${x.unreadReplyId}`}
+                            className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-800 ring-1 ring-inset ring-brand-200 hover:bg-brand-100"
+                            title="Müşterinin işlenmemiş cevabı var; aramadan önce okuyun"
+                          >
+                            <Inbox className="h-3.5 w-3.5" aria-hidden /> Önce cevabı oku <ArrowRight className="h-3 w-3" aria-hidden />
+                          </Link>
+                        )}
                         {x.reasons.map((r) => (
                           <Badge key={r.text} tone={REASON_TONE[r.tone]} title={`+${r.points} puan`}>{r.text}</Badge>
                         ))}

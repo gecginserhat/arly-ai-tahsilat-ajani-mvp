@@ -1,5 +1,5 @@
 /** Arama listesi: bugün aranması gereken müşteriler, öncelik puanı ve gerekçeleri */
-import type { CallLog, Cheque, Customer, Dispute, ISODate, Invoice, Message, PaymentPromise, Segment } from '../types'
+import type { CallLog, Cheque, Customer, Dispute, InboundReply, ISODate, Invoice, Message, PaymentPromise, Segment } from '../types'
 import { addDays, diffDays } from './dates'
 import { daysOverdue, openAmount, round2 } from './invoices'
 import { formatDateTR } from './text'
@@ -18,6 +18,8 @@ export interface CallCandidate {
   maxOverdueDays: number
   invoiceIds: string[]
   lastContactAt?: string
+  /** İşlenmemiş müşteri cevabı varsa: aramadan önce okunmalı */
+  unreadReplyId?: string
 }
 
 export interface CallListInput {
@@ -28,6 +30,7 @@ export interface CallListInput {
   disputes: Dispute[]
   messages: Message[]
   callLogs: CallLog[]
+  replies?: InboundReply[]
   segments: Map<string, Segment>
   today: ISODate
 }
@@ -101,6 +104,7 @@ export function buildCallList(input: CallListInput): CallCandidate[] {
       maxOverdueDays: maxDays,
       invoiceIds: overdue.map((i) => i.id),
       lastContactAt: lastContact,
+      unreadReplyId: input.replies?.filter((r) => r.customerId === c.id && !r.handled).sort((a, b) => (a.receivedAt < b.receivedAt ? 1 : -1))[0]?.id,
     })
   }
   return out.sort((a, b) => b.priority - a.priority)
