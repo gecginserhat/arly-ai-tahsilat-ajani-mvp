@@ -100,44 +100,63 @@ function Tour({ step }: { step: number }) {
   const { next, prev, endTour } = useOnboarding.getState()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [rect, setRect] = useState<Rect | null>(null)
-  const [ready, setReady] = useState(false)
+  // Ölçüm hangi adıma aitse yalnızca o adımda kullanılır (adım değişirken eski konumda kart görünmez)
+  const [measured, setMeasured] = useState<{ step: number; rect: Rect | null } | null>(null)
   const [vw, setVw] = useState(() => window.innerWidth)
   const cardRef = useRef<HTMLDivElement>(null)
   const isMobile = vw < 1024
+  const ready = measured?.step === step
+  const rect = ready ? measured.rect : null
 
   // Adımın ekranına git
   useEffect(() => {
     if (pathname !== s.path) navigate(s.path)
   }, [s.path, pathname, navigate])
 
-  // Hedef öğeyi bekle (sayfalar ihtiyaç anında yüklenir), görünür alana kaydır
+  // Hedef ekran yüklenip yerleşince ölç: ekran açılmış, yükleniyor iskeleti kalkmış ve hedefin
+  // konumu art arda üç ölçümde aynı kalmış olmalı (açılış animasyonu ve geç yüklenen içerik bitti).
+  // Sonra da konum değişirse (kaydırma, yeniden boyutlanma) vurgu takip eder.
   useEffect(() => {
-    setReady(false)
-    setRect(null)
-    if (!s.target || pathname !== s.path) {
-      if (!s.target && pathname === s.path) setReady(true)
-      return
-    }
-    let tries = 0
+    if (pathname !== s.path) return
+    let stable = 0
+    let last = ''
     let scrolled = false
+    let shown = false
+    const started = Date.now()
     const timer = window.setInterval(() => {
-      const el = findTarget(s.target!)
-      tries++
-      if (el) {
-        if (!scrolled) {
-          const r = el.getBoundingClientRect()
-          el.style.scrollMarginTop = '88px'
-          el.scrollIntoView({ block: r.height > window.innerHeight * 0.55 ? 'start' : 'center', behavior: 'instant' as ScrollBehavior })
-          scrolled = true
+      const loading = !!document.querySelector('main [aria-busy="true"]')
+      if (!s.target) {
+        if (!loading && !shown) {
+          shown = true
+          setMeasured({ step, rect: null })
         }
-        const r = el.getBoundingClientRect()
-        setRect({ top: r.top, left: r.left, width: r.width, height: r.height })
-        setReady(true)
-      } else if (tries > 20) {
-        setReady(true) // bulunamazsa kart ortada açılır
+        return
       }
-    }, 120)
+      const el = loading ? null : findTarget(s.target)
+      if (!el) {
+        if (!shown && Date.now() - started > 3000) {
+          shown = true
+          setMeasured({ step, rect: null }) // bulunamazsa kart ortada açılır
+        }
+        return
+      }
+      if (!scrolled) {
+        const r0 = el.getBoundingClientRect()
+        el.style.scrollMarginTop = '88px'
+        el.scrollIntoView({ block: r0.height > window.innerHeight * 0.55 ? 'start' : 'center', behavior: 'instant' as ScrollBehavior })
+        scrolled = true
+        return
+      }
+      const r = el.getBoundingClientRect()
+      const key = [r.top, r.left, r.width, r.height].map(Math.round).join(',')
+      stable = key === last ? stable + 1 : 0
+      last = key
+      if (!shown && stable < 2) return
+      if (!shown || stable === 0 || stable === 2) {
+        shown = true
+        setMeasured({ step, rect: { top: r.top, left: r.left, width: r.width, height: r.height } })
+      }
+    }, 100)
     return () => window.clearInterval(timer)
   }, [s.target, s.path, pathname, step])
 
@@ -233,8 +252,8 @@ function Tour({ step }: { step: number }) {
       <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
       {spot ? (
         <div
-          className="pointer-events-none fixed rounded-2xl ring-2 ring-brand-400 transition-all duration-300"
-          style={{ ...spot, boxShadow: '0 0 0 9999px rgba(14, 7, 38, 0.62)' }}
+          className="pointer-events-none fixed rounded-2xl transition-all duration-300"
+          style={{ ...spot, boxShadow: '0 0 0 3px #a577ff, 0 0 18px 4px rgba(165, 119, 255, 0.55), 0 0 0 9999px rgba(14, 7, 38, 0.62)' }}
           aria-hidden
         />
       ) : (
