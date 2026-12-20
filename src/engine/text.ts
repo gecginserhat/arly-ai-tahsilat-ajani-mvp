@@ -75,3 +75,30 @@ export function genitiveTR(name: string): string {
   const v = FRONT_EXCEPTIONS.has(lastWord) ? (/[ou]/.test(lastVowel(lastWord)) ? 'ü' : 'i') : harmony4(lastVowel(trimmed))
   return `${trimmed}'${endsVowel ? 'n' : ''}${v}n`
 }
+
+/** Sayının okunuşundaki son kelimeye göre 3. tekil iyelik eki: 40 (kırk) → ı, 50 (elli) → si, 3 (üç) → ü */
+const UNIT_SUFFIX = ['ı', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'] // sıfır, bir, iki, üç, dört, beş, altı, yedi, sekiz, dokuz
+const TEN_SUFFIX = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı'] // on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan
+
+export function numberPossessiveSuffix(n: number): string {
+  let x = Math.abs(Math.trunc(n))
+  if (x === 0) return 'ı'
+  if (x % 10) return UNIT_SUFFIX[x % 10]
+  if (x % 100) return TEN_SUFFIX[(x % 100) / 10]
+  if (x % 1000) return 'ü' // yüz
+  x = Math.trunc(x / 1000)
+  if (x % 1000) return 'i' // bin
+  x = Math.trunc(x / 1000)
+  return x % 1000 ? 'u' : 'ı' // milyon / milyar
+}
+
+/**
+ * Biçimlenmiş sayıya (ör. "%40", "%5,39", "1.250") kesme işaretiyle iyelik eki ekler:
+ * "%40" → "%40'ı", "%5,39" → "%5,39'u". Ondalıklı sayıda virgülden sonraki kısım okunur.
+ */
+export function withNumberSuffix(formatted: string): string {
+  const m = formatted.match(/(\d[\d.]*)(?:,(\d+))?(?!.*\d)/)
+  if (!m) return formatted
+  const n = Number((m[2] ?? m[1]).replace(/\./g, ''))
+  return `${formatted}'${numberPossessiveSuffix(n)}`
+}

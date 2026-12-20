@@ -52,3 +52,16 @@ describe('örnek veri kurala uyar', () => {
     expect(names).not.toContain('Ödemiş Yayla')
   })
 })
+
+describe('örnek veride itiraz tarihleri', () => {
+  it('itiraz cevabı olan müşterinin açık itirazı, mesajın günü açılmıştır', () => {
+    const d = generateDemoData()
+    const itirazReplies = d.replies.filter((r) => (r.userLabel ?? r.agent.label) === 'itiraz')
+    expect(itirazReplies.length).toBeGreaterThan(1)
+    for (const r of itirazReplies) {
+      const dispute = d.disputes.find((x) => x.customerId === r.customerId && x.status !== 'cozuldu' && x.invoiceId === r.invoiceIds[0])
+      expect(dispute, d.customers.find((c) => c.id === r.customerId)!.shortName).toBeDefined()
+      expect(dispute!.openedAt).toBe(r.receivedAt.slice(0, 10))
+    }
+  })
+})

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { classifyReply, extractAmount, extractDate, extractFraction } from '../replyParser'
+import { classifyReply, extractAmount, extractDate, extractFraction, lastBusinessDayOfWeek } from '../replyParser'
 import { TODAY } from './helpers'
 
 // TODAY = 18.12.2026 cuma
@@ -99,5 +99,19 @@ describe('cevap sınıflandırma', () => {
 
   it('büyük harfli ve İ içeren metni de okur', () => {
     expect(classifyReply('İTİRAZ EDİYORUZ, FİYAT YANLIŞ', ctx).label).toBe('itiraz')
+  })
+})
+
+describe('"bu hafta içinde" haftanın son iş günüdür', () => {
+  it.each([
+    ['2026-12-21', '2026-12-25'], // pazartesi → cuma
+    ['2026-12-24', '2026-12-25'], // perşembe → cuma
+    ['2026-12-25', '2026-12-25'], // cuma → bugün
+    ['2026-12-26', '2027-01-01'], // cumartesi → gelecek cuma
+  ])('%s → %s', (today, expected) => {
+    expect(lastBusinessDayOfWeek(today)).toBe(expected)
+    const c = classifyReply("%50'sini bu hafta içinde gönderiyoruz, kalanı ay sonunda.", { today, openAmount: 36_300 })
+    expect(c.label).toBe('kismi_odeme')
+    expect(c.extracted.date).toBe(expected)
   })
 })

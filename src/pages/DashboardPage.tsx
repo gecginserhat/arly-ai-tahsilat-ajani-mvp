@@ -27,9 +27,10 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { KpiTile } from '../components/ui/KpiTile'
 import { ChartSkeleton } from '../components/ui/Skeleton'
-import { addDays, diffDays } from '../engine/dates'
+import { addDays } from '../engine/dates'
+import { withNumberSuffix } from '../engine/text'
 import { formatDate, formatPercent, formatRelative, formatTL0, formatTLCompact } from '../lib/format'
-import { todayISO, useCallList, useForecast, useInsights, useKpis, useMemberName, useNavCounts } from '../store/selectors'
+import { todayISO, useCallList, useTodayWork, type WorkKey, useForecast, useInsights, useKpis, useMemberName, useNavCounts } from '../store/selectors'
 import { useStore } from '../store/useStore'
 
 // Grafik kütüphanesi ayrı parçada yüklenir: ilk açılış hızlı kalır
@@ -44,16 +45,13 @@ export default function DashboardPage() {
   const calls = useCallList()
   const navigate = useNavigate()
   const customers = useStore((s) => s.customers)
-  const promises = useStore((s) => s.promises)
-  const cheques = useStore((s) => s.cheques)
   const audit = useStore((s) => s.audit)
   const memberName = useMemberName()
   const [showTable, setShowTable] = useState(false)
   const today = todayISO()
 
   const overdueShare = kpi.receivables ? (kpi.overdue / kpi.receivables) * 100 : 0
-  const promisesToday = promises.filter((p) => p.status === 'bekliyor' && p.promisedDate === today).length
-  const chequesSoon = cheques.filter((c) => (c.status === 'portfoyde' || c.status === 'tahsilde') && diffDays(today, c.dueDate) >= 0 && diffDays(today, c.dueDate) <= 7)
+  const work = useTodayWork()
 
   const topRisk = useMemo(
     () =>
@@ -76,15 +74,16 @@ export default function DashboardPage() {
     return rows
   }, [forecast])
 
-  const todo = [
-    { n: counts['/onay-kuyrugu'], label: 'Onay bekleyen mesaj taslağı', to: '/onay-kuyrugu', icon: ClipboardCheck, tone: 'bg-brand-50 text-brand-700' },
-    { n: counts['/arama-listesi'], label: 'Bugün aranacak müşteri', to: '/arama-listesi', icon: PhoneCall, tone: 'bg-violet-50 text-violet-700' },
-    { n: counts['/gelen-cevaplar'], label: 'İşlenmemiş müşteri cevabı', to: '/gelen-cevaplar', icon: MessageSquareText, tone: 'bg-sky-50 text-sky-700' },
-    { n: promisesToday, label: 'Bugün vadesi gelen ödeme sözü', to: '/odeme-sozleri', icon: Handshake, tone: 'bg-amber-50 text-amber-700' },
-    { n: counts['/banka-mutabakati'], label: 'Eşleşme bekleyen banka hareketi', to: '/banka-mutabakati', icon: Landmark, tone: 'bg-emerald-50 text-emerald-700' },
-    { n: chequesSoon.length, label: '7 gün içinde vadesi gelen çek/senet', to: '/cek-senet', icon: ScrollText, tone: 'bg-slate-100 text-slate-700' },
-  ]
-  const todoTotal = todo.reduce((s, t) => s + t.n, 0)
+  const WORK_STYLE: Record<WorkKey, { icon: typeof ClipboardCheck; tone: string }> = {
+    taslak: { icon: ClipboardCheck, tone: 'bg-brand-50 text-brand-700' },
+    arama: { icon: PhoneCall, tone: 'bg-violet-50 text-violet-700' },
+    cevap: { icon: MessageSquareText, tone: 'bg-sky-50 text-sky-700' },
+    soz: { icon: Handshake, tone: 'bg-amber-50 text-amber-700' },
+    banka: { icon: Landmark, tone: 'bg-emerald-50 text-emerald-700' },
+    cek: { icon: ScrollText, tone: 'bg-slate-100 text-slate-700' },
+  }
+  const todo = work.items.map((i) => ({ ...i, ...WORK_STYLE[i.key] }))
+  const todoTotal = work.remaining
 
   return (
     <div className="space-y-6">
@@ -151,7 +150,7 @@ export default function DashboardPage() {
         <KpiTile
           label="Vadesi geçen" value={formatTLCompact(kpi.overdue)} icon={TriangleAlert} accent="rose" trend={kpi.trendOverdue}
           delta={((kpi.overdue - kpi.overduePrev) / (kpi.overduePrev || 1)) * 100} formatDelta={(n) => formatPercent(n, 1)}
-          deltaLabel={`· alacağın ${formatPercent(overdueShare)}'i`} upIsGood={false}
+          deltaLabel={`· alacağın ${withNumberSuffix(formatPercent(overdueShare))}`} upIsGood={false}
         />
         <KpiTile
           label="DSO · ortalama tahsilat süresi" value={`${Math.round(kpi.dso)} gün`} icon={Clock3} accent="amber" trend={kpi.trendDso}

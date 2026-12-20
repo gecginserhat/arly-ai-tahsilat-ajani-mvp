@@ -78,7 +78,7 @@ export default function PromisesPage() {
         <StatBox icon={Handshake} tone="brand" label="Bekleyen söz" value={formatTLCompact(pending.reduce((s, p) => s + p.amount, 0))} hint={plural(pending.length, 'söz')} />
         <StatBox icon={CalendarClock} tone="accent" label="7 gün içinde" value={formatTLCompact(thisWeek.reduce((s, p) => s + p.amount, 0))} hint={plural(thisWeek.length, 'söz')} />
         <StatBox icon={TrendingUp} tone="emerald" label="Tutulma oranı · 90 gün" value={formatPercent(keepRate * 100)} hint={`${decided90.length} sonuçlanan sözden`} />
-        <StatBox icon={CircleX} tone="rose" label="Bozulan · son 30 gün" value={brokenOpen.length} hint="her biri için takip görevi açıldı" />
+        <StatBox icon={CircleX} tone="rose" label="Bozulan · son 30 gün" value={brokenOpen.length} hint={brokenOpen.length === 0 ? "takip gerektiren söz yok" : brokenOpen.length === 1 ? "bunun için takip görevi açıldı" : "her biri için takip görevi açıldı"} />
       </div>
 
       <Card title="Söz takvimi" subtitle="Bugünden 3 gün öncesi ve 10 gün sonrası · bir güne tıklayınca liste o güne süzülür" icon={CalendarClock}

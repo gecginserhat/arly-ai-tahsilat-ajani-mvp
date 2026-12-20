@@ -58,7 +58,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 7
+export const DATA_VERSION = 8
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -483,6 +483,19 @@ export function generateDemoData(today: ISODate = demoToday(), seed = 20261218):
   addReply('Çamlık Havlu', 4, 10, 10, 'whatsapp', () => 'Merhaba, ödeme planımıza aldık, belirttiğiniz tarihte ödenecek.', { action: 'Ödeme sözü kaydedildi' })
   addReply('Spil Komponent', 6, 13, 25, 'email', () => 'Ödemeniz ayın sonundaki ödeme programımızda yer alıyor.', { action: 'Ödeme sözü kaydedildi' })
   addReply('Menemen Toprak Seramik', 8, 12, 0, 'whatsapp', () => 'Gelen kolilerde eksik var, sayım tutanağını gönderiyorum.', { label: 'itiraz', action: 'İtiraz kaydı açıldı' })
+
+  // İtiraz kaydı, itirazı getiren müşteri mesajının günü açılmış olsun; mesaj da itiraz edilen faturaya bağlansın
+  for (const r of replies) {
+    if ((r.userLabel ?? r.agent.label) !== 'itiraz') continue
+    const reason = r.agent.extracted.disputeReason
+    const open = disputes.filter((d) => d.customerId === r.customerId && d.status !== 'cozuldu')
+    const d = open.find((x) => x.reason === reason) ?? open[0]
+    if (!d) continue
+    d.openedAt = r.receivedAt.slice(0, 10)
+    r.invoiceIds = [d.invoiceId]
+    const msg = messages.find((m) => m.direction === 'gelen' && m.customerId === r.customerId && m.at === r.receivedAt)
+    if (msg) msg.invoiceIds = [d.invoiceId]
+  }
 
   // ------------------------------------------------------------ segmentler (taslaklar için)
   const segments = new Map<string, Segment>()

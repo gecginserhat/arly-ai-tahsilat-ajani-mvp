@@ -95,11 +95,11 @@ export default function ReportsPage() {
             <table className="w-full text-sm"><thead className="bg-slate-50/70"><tr><th className={thCls}>Müşteri</th><th className={`${thCls} text-right`}>Ort. gecikme</th><th className={`${thCls} text-right`}>Ödenen fatura</th></tr></thead>
               <tbody className="divide-y divide-slate-100">{delays.map((d) => <tr key={d.customerId}><td className={tdCls}>{d.name}</td><td className={`${tdCls} text-right tabular`}>{d.avgDelay} gün</td><td className={`${tdCls} text-right tabular`}>{d.paidCount}</td></tr>)}</tbody></table>
           } />
-        <ChartCard title="Nakit tahmini isabeti" subtitle={`Ajanın ay başı tahmini ve gerçekleşen tahsilat · ortalama sapma %${accuracy.mape}`} icon={Target} legend={ACCURACY_SERIES} height={220}
+        <ChartCard title="Nakit tahmini isabeti" subtitle={`Ajanın ay başı tahmini ve gerçekleşen tahsilat · ortalama sapma ${formatPercent(accuracy.mape, 2)}`} icon={Target} legend={ACCURACY_SERIES} height={220}
           chart={<AccuracyChart data={accuracy.rows} />}
           table={
             <table className="w-full text-sm"><thead className="bg-slate-50/70"><tr><th className={thCls}>Ay</th><th className={`${thCls} text-right`}>Tahmin</th><th className={`${thCls} text-right`}>Gerçekleşen</th><th className={`${thCls} text-right`}>Sapma</th></tr></thead>
-              <tbody className="divide-y divide-slate-100">{accuracy.rows.map((r) => <tr key={r.month}><td className={tdCls}>{r.label}</td><td className={`${tdCls} text-right tabular`}>{formatTL(r.forecast)}</td><td className={`${tdCls} text-right tabular`}>{formatTL(r.actual)}</td><td className={`${tdCls} text-right tabular`}>%{r.errorPct}</td></tr>)}</tbody></table>
+              <tbody className="divide-y divide-slate-100">{accuracy.rows.map((r) => <tr key={r.month}><td className={tdCls}>{r.label}</td><td className={`${tdCls} text-right tabular`}>{formatTL(r.forecast)}</td><td className={`${tdCls} text-right tabular`}>{formatTL(r.actual)}</td><td className={`${tdCls} text-right tabular`}>{formatPercent(r.errorPct, 2)}</td></tr>)}</tbody></table>
           } />
       </div>
     </div>

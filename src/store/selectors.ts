@@ -135,3 +135,35 @@ export function useMemberName() {
   const team = useStore((s) => s.team)
   return (id: string) => (id === 'agent' ? 'Arly ajanı' : team.find((t) => t.id === id)?.name ?? '—')
 }
+
+/** Bugün insan eliyle tamamlanmış sayılan işlemler (denetim kaydından) */
+const DONE_ACTIONS = ['Taslak', 'Cevap işlendi', 'Arama kaydedildi', 'Banka hareketi eşleştirildi', 'Ödeme sözü kaydedildi', 'İtiraz kaydı açıldı', 'Görev tamamlandı']
+
+export type WorkKey = 'taslak' | 'arama' | 'cevap' | 'soz' | 'banka' | 'cek'
+export interface WorkItem { key: WorkKey; n: number; label: string; to: string }
+
+/**
+ * Bugünün işleri — Genel bakış başlığı, "Bugünün işleri" kartı ve kenar çubuğundaki
+ * "Bugünün ilerlemesi" aynı kaynaktan okur.
+ */
+export function useTodayWork(): { items: WorkItem[]; remaining: number; done: number; total: number } {
+  const counts = useNavCounts()
+  const today = todayISO()
+  const s = useStore(
+    useShallow((st) => ({
+      promisesToday: st.promises.filter((p) => p.status === 'bekliyor' && p.promisedDate === today).length,
+      chequesSoon: st.cheques.filter((c) => (c.status === 'portfoyde' || c.status === 'tahsilde') && c.dueDate >= today && c.dueDate <= addDays(today, 7)).length,
+      done: st.audit.filter((a) => a.actorId !== 'agent' && a.at.startsWith(today) && DONE_ACTIONS.some((d) => a.action.startsWith(d))).length,
+    })),
+  )
+  const items: WorkItem[] = [
+    { key: 'taslak', n: counts['/onay-kuyrugu'], label: 'Onay bekleyen mesaj taslağı', to: '/onay-kuyrugu' },
+    { key: 'arama', n: counts['/arama-listesi'], label: 'Bugün aranacak müşteri', to: '/arama-listesi' },
+    { key: 'cevap', n: counts['/gelen-cevaplar'], label: 'İşlenmemiş müşteri cevabı', to: '/gelen-cevaplar' },
+    { key: 'soz', n: s.promisesToday, label: 'Bugün vadesi gelen ödeme sözü', to: '/odeme-sozleri' },
+    { key: 'banka', n: counts['/banka-mutabakati'], label: 'Eşleşme bekleyen banka hareketi', to: '/banka-mutabakati' },
+    { key: 'cek', n: s.chequesSoon, label: '7 gün içinde vadesi gelen çek/senet', to: '/cek-senet' },
+  ]
+  const remaining = items.reduce((sum, i) => sum + i.n, 0)
+  return { items, remaining, done: s.done, total: remaining + s.done }
+}

@@ -153,7 +153,7 @@ export const useStore = create<AppState>()(
             return { ...p, status }
           })
           if (promises.some((p, i) => p !== s.promises[i])) set({ promises, tasks: [...tasks, ...get().tasks] })
-          if (broken) toast(`${broken} ödeme sözü bozuldu`, 'Ajan her biri için takip görevi açtı.', 'uyari')
+          if (broken) toast(`${broken} ödeme sözü bozuldu`, `Ajan ${broken === 1 ? 'bunun için bir' : 'her biri için'} takip görevi açtı.`, 'uyari')
         },
 
         updateDraft: (id, patch) =>

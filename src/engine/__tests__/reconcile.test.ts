@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { describeOutcome, describeOutcomes, promisesSettledBy } from '../reconcile'
-import { genitiveTR } from '../text'
+import { genitiveTR, withNumberSuffix } from '../text'
 import type { PaymentPromise } from '../../types'
 
 const promise = (id: string, invoiceIds: string[], promisedDate: string, amount = 1000): PaymentPromise => ({
@@ -63,4 +63,11 @@ describe('ajan özeti', () => {
       { customerName: 'C', kept: [], withdrawn: 0 },
     ])).toBe('1 ödeme sözü tutuldu olarak kapatıldı, 3 taslak geri çekildi.')
   })
+})
+
+describe('sayıya iyelik eki', () => {
+  it.each([
+    ['%40', "%40'ı"], ['%50', "%50'si"], ['%3', "%3'ü"], ['%10', "%10'u"], ['%100', "%100'ü"], ['%5,39', "%5,39'u"],
+    ['%6', "%6'sı"], ['%2', "%2'si"], ['%0', "%0'ı"], ['%25', "%25'i"], ['%60', "%60'ı"], ['1.000', "1.000'i"],
+  ])('%s → %s', (input, expected) => expect(withNumberSuffix(input)).toBe(expected))
 })

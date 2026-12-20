@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { AccuracyRow, DelayRow, MonthRow } from '../../engine/reports'
-import { formatTL, formatTLCompact } from '../../lib/format'
+import { formatPercent, formatTL, formatTLCompact } from '../../lib/format'
 import { ACCURACY_SERIES, FLOW_SERIES, SINGLE_SERIES_COLOR } from './series'
 
 const axis = { tickLine: false, axisLine: { stroke: '#e2e8f0' }, tick: { fontSize: 11, fill: '#64748b' } } as const
@@ -99,7 +99,7 @@ export function DelayChart({ data }: { data: DelayRow[] }) {
 
 export function AccuracyChart({ data }: { data: AccuracyRow[] }) {
   const Tip = ({ active, payload }: TipProps<AccuracyRow>) =>
-    active && payload?.length ? <Box title={payload[0].payload.label} rows={[...ACCURACY_SERIES.map((s) => ({ label: s.label, value: formatTL(payload[0].payload[s.key]), color: s.color })), { label: 'Sapma', value: `%${payload[0].payload.errorPct}` }]} /> : null
+    active && payload?.length ? <Box title={payload[0].payload.label} rows={[...ACCURACY_SERIES.map((s) => ({ label: s.label, value: formatTL(payload[0].payload[s.key]), color: s.color })), { label: 'Sapma', value: formatPercent(payload[0].payload.errorPct, 2) }]} /> : null
   return (
     <ResponsiveContainer className="chart-anim" width="100%" height={220}>
       <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barGap={3} barCategoryGap="28%">

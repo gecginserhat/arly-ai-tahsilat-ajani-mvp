@@ -96,6 +96,11 @@ function nextWeekday(today: ISODate, weekday: number, strictlyAfter = true): ISO
   return addDays(today, diff)
 }
 
+/** Haftanın son iş günü (cuma). Hafta içinde bu haftanın cuması (cuma günü ise bugün); hafta sonunda gelecek cuma. */
+export function lastBusinessDayOfWeek(today: ISODate): ISODate {
+  return nextWeekday(today, 5, false)
+}
+
 /** Ayın N'i: bugün veya sonrasına denk gelen ilk N */
 function nextDayOfMonth(today: ISODate, day: number): ISODate {
   const t = parseDate(today)
@@ -183,8 +188,8 @@ export function extractDate(original: string, today: ISODate): DateHit | undefin
       return d
     },
   )
-  // "bu hafta içinde", "hafta sonuna kadar" → cuma
-  run(`(?:bu hafta(?: içinde)?|hafta sonuna kadar|hafta bitmeden)`, () => nextWeekday(today, 5, false))
+  // "bu hafta içinde", "hafta sonuna kadar" → haftanın son iş günü
+  run(`(?:bu hafta(?: içinde| içi)?|hafta sonuna kadar|hafta bitmeden)`, () => lastBusinessDayOfWeek(today))
   // "haftaya", "önümüzdeki hafta" (gün belirtilmemiş) → 7 gün sonra iş günü
   run(`(?:haftaya|önümüzdeki hafta|gelecek hafta)(?!\\s+(?:${WEEKDAY_ALT}))`, () =>
     nextBusinessDay(addDays(today, 7)),
