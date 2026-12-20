@@ -17,7 +17,7 @@ import {
   Info,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CHANNEL_META, ChannelBadge, ScoreRing, SegmentBadge } from '../components/domain/indicators'
 import { MessagePreview } from '../components/domain/MessagePreview'
 import { Avatar } from '../components/ui/Avatar'
@@ -62,9 +62,21 @@ export default function ApprovalQueuePage() {
   const disputes = useStore((s) => s.disputes)
   const promises = useStore((s) => s.promises)
   const customers = useCustomerMap()
+  const [params] = useSearchParams()
+  const linked = params.get('taslak') ?? undefined
   const [view, setView] = useState<View>('bekleyen')
   const [selectedId, setSelectedId] = useState<string | undefined>()
   const [mobileDetail, setMobileDetail] = useState(false)
+
+  // ?taslak=<id> ile gelinirse o taslak açılır (işlenmişse "İşlenen" sekmesinde)
+  useEffect(() => {
+    if (!linked) return
+    const d = useStore.getState().drafts.find((x) => x.id === linked)
+    if (!d) return
+    setView(d.status === 'bekliyor' ? 'bekleyen' : 'islenen')
+    setSelectedId(linked)
+    setMobileDetail(true)
+  }, [linked])
 
   const pending = useMemo(() => drafts.filter((d) => d.status === 'bekliyor').sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1)), [drafts])
   const processed = useMemo(() => drafts.filter((d) => d.status !== 'bekliyor').sort((a, b) => ((a.decidedAt ?? '') < (b.decidedAt ?? '') ? 1 : -1)), [drafts])

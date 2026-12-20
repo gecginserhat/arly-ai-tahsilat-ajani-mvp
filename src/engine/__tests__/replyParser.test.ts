@@ -115,3 +115,10 @@ describe('"bu hafta içinde" haftanın son iş günüdür', () => {
     expect(c.extracted.date).toBe(expected)
   })
 })
+
+it('sunum senaryosundaki tam ödeme cümlesi ödeme sözü olarak okunur (tutar fatura tutarıyla aynı)', () => {
+  const c = classifyReply('Merhaba, DNM2026004496 numaralı faturanın 60.288,00 TL tutarındaki ödemesini 23.12.2026 tarihinde havale ile yapacağız. İyi çalışmalar.', { today: '2026-12-21', openAmount: 60_288 })
+  expect(c.label).toBe('odeme_sozu')
+  expect(c.extracted.date).toBe('2026-12-23')
+  expect(c.extracted.amount).toBe(60_288)
+})

@@ -1,9 +1,10 @@
 import {
-  Bot, Clock, Database, Download, Eye, EyeOff, GraduationCap, KeyRound, ListChecks, PlayCircle, Loader2, PlugZap, RotateCcw, Save, Scale, ShieldCheck, Sparkles, Trash2, TriangleAlert, UserRound,
+  Bot, Clock, Database, Download, Eye, EyeOff, GraduationCap, KeyRound, MonitorPlay, ListChecks, PlayCircle, Loader2, PlugZap, RotateCcw, Save, Scale, ShieldCheck, Sparkles, Trash2, TriangleAlert, UserRound,
 } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { HowItWorksBox } from '../components/domain/HowItWorks'
+import { usePresentation } from '../components/presentation/Presentation'
 import { Avatar } from '../components/ui/Avatar'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
@@ -248,9 +249,10 @@ function GuideCard() {
   const hidden = useOnboarding((s) => s.checklistHidden)
   const { startTour, showChecklist } = useOnboarding.getState()
   return (
-    <Card icon={GraduationCap} title="Kullanım rehberi" subtitle="Ekranları tanıtan kısa tur ve ilk adımlar listesi">
+    <Card icon={GraduationCap} title="Kullanım rehberi" subtitle="Ekranları tanıtan tur, ilk adımlar listesi ve sunum senaryosu">
       <div className="space-y-2">
         <Button variant="secondary" icon={PlayCircle} className="w-full" onClick={() => { navigate('/'); startTour() }}>Turu yeniden başlat</Button>
+        <Button variant="subtle" icon={MonitorPlay} className="w-full" onClick={() => usePresentation.getState().open()}>Sunum modunu başlat</Button>
         <Button
           variant="ghost" icon={ListChecks} className="w-full"
           onClick={() => { showChecklist(); navigate('/'); toast('İlk adımlar listesi genel bakışa eklendi', 'Liste bu andan sonraki işlemlerinizi sayar.', 'bilgi') }}

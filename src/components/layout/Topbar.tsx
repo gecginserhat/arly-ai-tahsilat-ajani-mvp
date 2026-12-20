@@ -1,4 +1,5 @@
-import { CircleHelp, Menu, Search } from 'lucide-react'
+import { CircleHelp, Menu, Presentation as PresentationIcon, Search } from 'lucide-react'
+import { usePresentation } from '../presentation/Presentation'
 import { useOnboarding } from '../../store/onboarding'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { findNavItem } from '../../lib/nav'
@@ -52,6 +53,16 @@ export function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; o
           <Search className="h-4 w-4" aria-hidden />
           <span className="hidden flex-1 text-left sm:inline">Müşteri, fatura ara…</span>
           <kbd className="hidden rounded border border-slate-300 bg-white px-1.5 text-[10px] font-medium text-slate-500 sm:inline">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+        </button>
+        <button
+          type="button"
+          onClick={() => usePresentation.getState().open()}
+          className="flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-brand-800 hover:bg-brand-50 sm:px-2.5"
+          aria-label="Sunum modu: hazır senaryoyu başlat"
+          title="Sunum modu"
+        >
+          <PresentationIcon className="h-5 w-5" aria-hidden />
+          <span className="hidden xl:inline">Sunum</span>
         </button>
         <button
           type="button"

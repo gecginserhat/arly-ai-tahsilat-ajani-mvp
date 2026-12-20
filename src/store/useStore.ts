@@ -10,12 +10,13 @@ import { CHEQUE_STATUS_LABEL } from '../engine/cheques'
 import { nextSendSlot } from '../engine/compliance'
 import { diffDays, toISODate } from '../engine/dates'
 import { formatDateTR, formatTLPlain, normalizeTR } from '../engine/text'
-import { round2 } from '../engine/invoices'
+
 import { evaluatePromise, paidSincePromise } from '../engine/promises'
 import { describeOutcome, promiseDiffText, promisesSettledBy, type MatchOutcome } from '../engine/reconcile'
 import { DEFAULT_TEMPLATES, generateMessage } from '../engine/templates'
 import { DEFAULT_FLOWS } from '../engine/dunning'
-import { REPLY_LABEL } from '../engine/replyParser'
+import { classifyReply, REPLY_LABEL } from '../engine/replyParser'
+import { openAmount, round2 } from '../engine/invoices'
 import type {
   ReplyClassification,
   CallOutcome,
@@ -92,6 +93,11 @@ export interface StoreActions {
   toggleTask: (id: string) => void
   updateSettings: (patch: Partial<Settings>) => void
   log: (action: string, entity: string, detail: string, entityId?: string, actorId?: string) => void
+  // Sunum modu: dış dünyadan gelen olayların simülasyonu (gerçek bağlantı yok)
+  /** Müşteriden yeni cevap gelmiş gibi ekler; cevap kural motoruyla okunur. Cevap kimliğini döner. */
+  simulateIncomingReply: (r: { customerId: string; body: string; channel: Channel; invoiceIds: string[] }) => string
+  /** Bankaya havale düşmüş gibi eşleşmemiş hareket ekler. Hareket kimliğini döner. */
+  simulateBankTransaction: (t: { amount: number; description: string; senderName: string }) => string
 }
 
 export interface ImportedInvoice { cariKod: string; unvan: string; faturaNo: string; faturaTarihi: string; vade: string; tutar: number; aciklama?: string }
@@ -482,6 +488,29 @@ export const useStore = create<AppState>()(
           const status = t.status === 'acik' ? 'tamamlandi' : 'acik'
           set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? { ...x, status } : x)) }))
           get().log(status === 'tamamlandi' ? 'Görev tamamlandı' : 'Görev yeniden açıldı', 'Görev', t.title, id)
+        },
+
+        simulateIncomingReply: ({ customerId, body, channel, invoiceIds }) => {
+          const s = get()
+          const at = nowISO()
+          // Cevap belirli faturalara bağlıysa tutar o faturaların açık tutarıyla karşılaştırılır
+          const related = s.invoices.filter((i) => (invoiceIds.length ? invoiceIds.includes(i.id) : i.customerId === customerId))
+          const open = round2(related.reduce((sum, i) => sum + openAmount(i), 0))
+          const agent = classifyReply(body, { today: today(), openAmount: open })
+          const id = newId('cvp')
+          set({
+            replies: [{ id, customerId, channel, receivedAt: at, body, invoiceIds, agent, handled: false }, ...s.replies],
+            messages: [...s.messages, { id: newId('msj'), customerId, invoiceIds, direction: 'gelen', channel, at, body }],
+          })
+          get().log('Yeni müşteri cevabı alındı (simülasyon)', 'Gelen cevap', `${customerName(customerId)} · ajan okudu: ${REPLY_LABEL[agent.label]}`, id, AGENT_ID)
+          return id
+        },
+
+        simulateBankTransaction: ({ amount, description, senderName }) => {
+          const id = newId('bnk')
+          set((s) => ({ bankTransactions: [{ id, date: today(), amount: round2(amount), description, senderName, bank: 'Halkbank', matchedInvoiceIds: [], status: 'eslesmedi' }, ...s.bankTransactions] }))
+          get().log('Banka hareketi alındı (simülasyon)', 'Banka', `${senderName} · ${formatTLPlain(amount)}`, id, AGENT_ID)
+          return id
         },
 
         updateSettings: (patch) => {

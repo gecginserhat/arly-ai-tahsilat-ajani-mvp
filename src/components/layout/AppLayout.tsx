@@ -4,6 +4,7 @@ import { useStore } from '../../store/useStore'
 import { Skeleton } from '../ui/Skeleton'
 import { Toaster } from '../ui/Toaster'
 import { Onboarding } from '../onboarding/Onboarding'
+import { Presentation } from '../presentation/Presentation'
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { DemoBanner } from './DemoBanner'
@@ -65,6 +66,7 @@ export function AppLayout() {
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <Toaster />
       <Onboarding />
+      <Presentation />
     </div>
   )
 }

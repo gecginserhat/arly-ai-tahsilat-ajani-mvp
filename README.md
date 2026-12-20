@@ -50,6 +50,12 @@ Veri tarayıcının yerel deposunda (localStorage) tutulur. Başlangıç durumun
 - **İlk adımlar listesi:** Genel bakışta beş kısa görev (taslak onayla, cevap işle, arama kaydet, banka hareketi eşleştir, ayarlara göz at). Görevler denetim kaydından izlenir, yapıldıkça kendiliğinden işaretlenir.
 - Tur, üst çubuktaki **?** düğmesinden ve **Ayarlar → Kullanım rehberi** bölümünden yeniden açılır. Rehber durumu örnek veriden ayrı saklanır; veri sıfırlansa da tekrar çıkmaz.
 
+## Sunum modu (jüri ve demo için)
+
+Üst çubuktaki **Sunum** düğmesi (ya da Ayarlar → Kullanım rehberi) 6 adımlık hazır bir senaryo başlatır: onay bekleyen bir taslak → müşteri cevabı gelir → ajan cevabı okur → söz kaydedilir → bankaya havale düşer → eşleştirilince ajan sözü kapatır ve taslağı geri çeker → denetim kaydı. Ekranın köşesindeki panel her adımı anlatır; "devam" düğmesi uygulamanın gerçek işlemlerini çalıştırıp ilgili ekrana gider.
+
+Yalnızca **müşteri cevabının gelmesi** ve **havalenin düşmesi** simülasyondur (panelde ve denetim kaydında öyle yazar). Cevabın okunması, söz kaydı, banka eşleştirmesi, sözün kapanması ve taslağın geri çekilmesi kural motoruyla gerçekten çalışır. Temiz bir gösterim için başlarken örnek veriyi sıfırlamak önerilir.
+
 ## Ekranlar
 
 | # | Ekran | Ne işe yarar |

@@ -1,6 +1,6 @@
 import { ArrowRightLeft, Banknote, Ban, CheckCheck, ChevronDown, CircleCheck, Landmark, Link2, ListChecks, Search, Sparkles } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ConfidenceMeter } from '../components/domain/indicators'
 import { CustomerSelect, InvoicePicker } from '../components/domain/pickers'
 import { Badge, type BadgeTone } from '../components/ui/Badge'
@@ -30,6 +30,14 @@ export default function BankReconciliationPage() {
   const audit = useStore((s) => s.audit)
   const [tab, setTab] = useState<Tab>('eslesmedi')
   const [bulkOpen, setBulkOpen] = useState(false)
+  // ?hareket=<id> ile gelinirse o hareket vurgulanır ve görünür alana kaydırılır
+  const [params] = useSearchParams()
+  const linked = params.get('hareket') ?? undefined
+  useEffect(() => {
+    if (!linked) return
+    const t = window.setTimeout(() => document.querySelector(`[data-tx="${linked}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 200)
+    return () => window.clearTimeout(t)
+  }, [linked])
   const [manual, setManual] = useState<{ tx: BankTransaction; suggestion?: MatchCandidate } | null>(null)
   const today = todayISO()
 
@@ -83,7 +91,7 @@ export default function BankReconciliationPage() {
         ) : (
           <div className="space-y-3 stagger">
             {unmatched.map((tx, i) => (
-              <TxCard key={tx.id} tour={i === 0 ? 'banka' : undefined} tx={tx} suggestions={suggestions.get(tx.id) ?? []} onManual={(suggestion) => setManual({ tx, suggestion })} />
+              <TxCard key={tx.id} highlight={tx.id === linked} tour={i === 0 ? 'banka' : undefined} tx={tx} suggestions={suggestions.get(tx.id) ?? []} onManual={(suggestion) => setManual({ tx, suggestion })} />
             ))}
           </div>
         )
@@ -133,7 +141,7 @@ function SuggestionBlock({ s, primary }: { s: MatchCandidate; primary?: boolean 
   )
 }
 
-function TxCard({ tx, suggestions, onManual, tour }: { tx: BankTransaction; suggestions: MatchCandidate[]; onManual: (s?: MatchCandidate) => void; tour?: string }) {
+function TxCard({ tx, suggestions, onManual, tour, highlight }: { tx: BankTransaction; suggestions: MatchCandidate[]; onManual: (s?: MatchCandidate) => void; tour?: string; highlight?: boolean }) {
   const [showAlt, setShowAlt] = useState(false)
   const invoices = useInvoiceMap()
   const best = suggestions[0]
@@ -144,7 +152,7 @@ function TxCard({ tx, suggestions, onManual, tour }: { tx: BankTransaction; sugg
     if (tx.amount < total - 0.01) toast('Kısmi ödeme olarak işlendi', `Kalan ${formatTL(round2(total - tx.amount))} açık bakiye olarak duruyor.`, 'bilgi')
   }
   return (
-    <article data-tour={tour} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(21,10,53,0.04)] transition hover:shadow-md">
+    <article data-tour={tour} data-tx={tx.id} className={`rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(21,10,53,0.04)] transition hover:shadow-md ${highlight ? 'border-brand-400 ring-2 ring-brand-300' : 'border-slate-200/80'}`}>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)_auto] lg:items-start">
         <div className="flex min-w-0 items-start justify-between gap-3 lg:block">
           <TxHeader tx={tx} />
