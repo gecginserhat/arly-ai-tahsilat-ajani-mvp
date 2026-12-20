@@ -121,3 +121,25 @@ export function draftHold(customerId: string, ctx: DraftHoldContext): DraftHold 
   if (open.length) return { code: 'cevap_bekliyor', message: 'İşlenmemiş müşteri cevabı var' }
   return undefined
 }
+
+/** "vadeden 3 gün önce" / "vade günü" / "vade +11 gün" */
+export function relativeToDue(dueDate: ISODate, on: ISODate): string {
+  const d = diffDays(dueDate, on)
+  return d < 0 ? `vadeden ${-d} gün önce` : d === 0 ? 'vade günü' : `vade +${d} gün`
+}
+
+/**
+ * Taslağın "neden" etiketi gönderim gününe göre: adımın gün sayısı gerçek gecikmeyle
+ * aynıysa adım etiketi, değilse gerçek gün + parantezde akıştaki adım.
+ * Ör. "Akış B · Vade +11 gün: gecikme bildirimi (akış adımı: vade +5 gün)"
+ */
+export function draftReason(segment: Segment, step: DunningStep, dueDate: ISODate, sendDate: ISODate): string {
+  const actual = diffDays(dueDate, sendDate)
+  if (actual === step.offsetDays) return `Akış ${segment}: ${step.label}`
+  const name = step.label.includes(':')
+    ? step.label.split(':').slice(1).join(':').trim()
+    : step.label.replace(/^(vadeden \d+ gün önce|vade günü)\s*/iu, '').toLocaleLowerCase('tr-TR') || 'hatırlatma'
+  const rel = relativeToDue(dueDate, sendDate)
+  const planned = step.offsetDays < 0 ? `vadeden ${-step.offsetDays} gün önce` : step.offsetDays === 0 ? 'vade günü' : `vade +${step.offsetDays} gün`
+  return `Akış ${segment} · ${rel[0].toLocaleUpperCase('tr-TR')}${rel.slice(1)}: ${name} (akış adımı: ${planned})`
+}

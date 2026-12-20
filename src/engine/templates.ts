@@ -40,7 +40,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
     tone: 'net',
     subject: 'Vadesi geçen faturalarınız hakkında',
     body:
-      'Merhaba {yetkili}, cari hesabınızda vadesi geçmiş {fatura_sayisi} fatura bulunuyor ({fatura_listesi}); toplam {tutar}. ' +
+      'Merhaba {yetkili}, cari hesabınızda vadesi geçmiş {fatura_sayisi} fatura bulunuyor: {fatura_listesi}. Toplam {tutar}. ' +
       'En eski fatura {gecikme_gun} gündür açık. Ödeme planınızı bizimle paylaşır mısınız? {gonderen}',
   },
   {
@@ -52,6 +52,16 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
       'Sayın {yetkili},\n\n{musteri} cari hesabında {fatura_no} numaralı faturaya ait {tutar} tutarındaki alacağımız, ' +
       '{vade} vadesinden itibaren {gecikme_gun} gündür ödenmemiştir. Söz konusu tutarın 7 gün içinde hesabımıza ödenmesini ' +
       'veya ödeme planının yazılı olarak bildirilmesini rica ederiz. Ödeme yapılmış ise bu yazıyı dikkate almayınız.\n\nSaygılarımızla,\n{gonderen}\nDeneme Ambalaj San. ve Tic. A.Ş.',
+  },
+  {
+    id: 'tpl-resmi-coklu',
+    name: 'Resmi ödeme talebi (birden çok fatura)',
+    tone: 'resmi',
+    subject: 'Ödeme talebi — {musteri}',
+    body:
+      'Sayın {yetkili},\n\n{musteri} cari hesabında vadesi geçmiş {fatura_sayisi} faturaya ait toplam {tutar} tutarındaki alacağımız ödenmemiştir:\n{fatura_satirlari}\n\n' +
+      'En eski fatura {gecikme_gun} gündür açıktır. Söz konusu tutarın 7 gün içinde hesabımıza ödenmesini veya ödeme planının yazılı olarak bildirilmesini rica ederiz. ' +
+      'Ödeme yapılmış ise bu yazıyı dikkate almayınız.\n\nSaygılarımızla,\n{gonderen}\nDeneme Ambalaj San. ve Tic. A.Ş.',
   },
   {
     id: 'tpl-soz-hatirlatma',
@@ -85,14 +95,17 @@ export interface MessageContext {
 /** Şablondaki {yer_tutucu} alanları için değerleri üretir */
 export function templateVars(ctx: MessageContext): Record<string, string> {
   const open = ctx.invoices.reduce((s, i) => s + openAmount(i), 0)
-  const oldest = [...ctx.invoices].sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1))[0]
+  const byDue = [...ctx.invoices].sort((a, b) => (a.dueDate < b.dueDate ? -1 : 1))
+  const oldest = byDue[0]
   const maxOverdue = ctx.invoices.reduce((m, i) => Math.max(m, daysOverdue(i, ctx.today)), 0)
   return {
     musteri: ctx.customer.name,
     yetkili: ctx.customer.contactName,
     fatura_no: oldest?.no ?? '',
     fatura_sayisi: String(ctx.invoices.length),
-    fatura_listesi: ctx.invoices.map((i) => i.no).join(', '),
+    // Her fatura kendi tutarıyla: "DNM…01 (12.500,00 TL), DNM…02 (2.500,00 TL)"
+    fatura_listesi: byDue.map((i) => `${i.no} (${formatTLPlain(openAmount(i))})`).join(', '),
+    fatura_satirlari: byDue.map((i) => `• ${i.no} · vade ${formatDateTR(i.dueDate)} · ${formatTLPlain(openAmount(i))}`).join('\n'),
     tutar: formatTLPlain(ctx.promiseAmount ?? open),
     vade: oldest ? formatDateTR(oldest.dueDate) : '',
     gecikme_gun: String(maxOverdue),
@@ -114,9 +127,10 @@ export function adaptToChannel(body: string, channel: Channel): string {
 }
 
 export function pickTemplate(tone: Tone, invoiceCount: number, overdue: boolean, dueToday = false): string {
-  if (tone === 'resmi') return 'tpl-resmi-yazi'
+  if (tone === 'resmi') return invoiceCount > 1 ? 'tpl-resmi-coklu' : 'tpl-resmi-yazi'
   if (!overdue) return dueToday ? 'tpl-vade-gunu' : 'tpl-on-hatirlatma'
-  if (tone === 'nazik') return invoiceCount > 1 ? 'tpl-coklu-net' : 'tpl-vade-gunu'
+  // Gecikmiş faturada "vadesi bugün" denmez; nazik ton gecikme metnini yumuşatır
+  if (tone === 'nazik') return invoiceCount > 1 ? 'tpl-coklu-net' : 'tpl-gecikme-net'
   return invoiceCount > 1 ? 'tpl-coklu-net' : 'tpl-gecikme-net'
 }
 
@@ -136,8 +150,12 @@ export function generateMessage(
 ): GeneratedMessage {
   const overdue = ctx.invoices.some((i) => i.dueDate < ctx.today)
   const dueToday = ctx.invoices.some((i) => i.dueDate === ctx.today)
-  const id = templateId ?? pickTemplate(tone, ctx.invoices.length, overdue, dueToday)
-  const tpl = templates.find((t) => t.id === id) ?? templates[0]
+  let id = templateId ?? pickTemplate(tone, ctx.invoices.length, overdue, dueToday)
+  const find = (x: string) => templates.find((t) => t.id === x) ?? DEFAULT_TEMPLATES.find((t) => t.id === x)
+  // Tek faturalık şablon birden çok faturayla kullanılırsa her faturayı yazan şablona geçilir
+  const listsAll = (body: string) => /\{fatura_(listesi|satirlari)\}/.test(body)
+  if (ctx.invoices.length > 1 && !listsAll(find(id)?.body ?? '')) id = tone === 'resmi' ? 'tpl-resmi-coklu' : 'tpl-coklu-net'
+  const tpl = find(id) ?? templates[0]
   const vars = templateVars(ctx)
   let body = renderTemplate(tpl.body, vars)
   if (tone === 'nazik' && overdue && tpl.tone !== 'nazik') body = softenTone(body)

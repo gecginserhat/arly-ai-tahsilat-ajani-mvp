@@ -164,7 +164,9 @@ export const useStore = create<AppState>()(
           if (!d) return
           const customer = s.customers.find((c) => c.id === d.customerId)!
           const invoices = s.invoices.filter((i) => d.invoiceIds.includes(i.id))
-          const gen = generateMessage({ customer, invoices, today: today(), sender: s.settings.senderSignature }, tone, channel, s.templates)
+          // İleri tarihe planlı taslak, gönderileceği güne göre yazılır
+          const asOf = d.scheduledFor && d.scheduledFor.slice(0, 10) > today() ? d.scheduledFor.slice(0, 10) : today()
+          const gen = generateMessage({ customer, invoices, today: asOf, sender: s.settings.senderSignature }, tone, channel, s.templates)
           set({ drafts: s.drafts.map((x) => (x.id === id ? { ...x, tone, channel, body: gen.body, subject: gen.subject, edited: false, aiGenerated: false, aiNotes: undefined } : x)) })
         },
 
@@ -184,9 +186,20 @@ export const useStore = create<AppState>()(
           const candidates = [d.scheduledFor && new Date(d.scheduledFor) > now ? new Date(d.scheduledFor) : undefined, slot, notBefore && notBefore > now ? notBefore : undefined]
           const scheduled = candidates.filter((x): x is Date => !!x).sort((a, b) => b.getTime() - a.getTime())[0]
           const status: Draft['status'] = scheduled ? 'planlandi' : 'onaylandi'
+          // Başka bir güne planlandıysa "vadesi bugün", "N gündür açık" gibi ifadeler o güne göre yeniden yazılır.
+          // Elle düzenlenmiş ya da yapay zekâ ile yazılmış metne dokunulmaz; kullanıcı uyarılır.
+          const sendDay = scheduled ? toISODate(scheduled) : today()
+          const dayShift = sendDay !== today()
+          let text = { body: d.body, subject: d.subject }
+          if (dayShift && !d.edited && !d.aiGenerated) {
+            const customer = s.customers.find((c) => c.id === d.customerId)!
+            const invoices = s.invoices.filter((i) => d.invoiceIds.includes(i.id))
+            const gen = generateMessage({ customer, invoices, today: sendDay, sender: s.settings.senderSignature }, d.tone, d.channel, s.templates)
+            text = { body: gen.body, subject: gen.subject }
+          }
           set({
             drafts: s.drafts.map((x) =>
-              x.id === id ? { ...x, status, decidedBy: me(), decidedAt: nowISO(), scheduledFor: scheduled ? toLocalISO(scheduled) : undefined } : x,
+              x.id === id ? { ...x, ...text, status, decidedBy: me(), decidedAt: nowISO(), scheduledFor: scheduled ? toLocalISO(scheduled) : undefined } : x,
             ),
             messages: scheduled
               ? s.messages
@@ -201,7 +214,9 @@ export const useStore = create<AppState>()(
           toast(
             scheduled ? 'Mesaj planlandı' : 'Mesaj gönderildi (simülasyon)',
             scheduled
-              ? `${customerName(d.customerId)} · ${scheduled.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}`
+              ? `${customerName(d.customerId)} · ${scheduled.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}${
+                  dayShift ? (d.edited || d.aiGenerated ? '. Düzenlenmiş metindeki tarih ifadelerini gönderim gününe göre kontrol edin.' : '. Metindeki tarih ifadeleri gönderim gününe göre güncellendi.') : ''
+                }`
               : `${customerName(d.customerId)} · ${CHANNEL_LABEL[d.channel]}`,
           )
         },

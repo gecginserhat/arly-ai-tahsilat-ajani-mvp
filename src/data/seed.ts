@@ -32,7 +32,7 @@ import { collectionsBetween } from '../engine/metrics'
 import { classifyReply } from '../engine/replyParser'
 import { paymentScore, scoreInputFor } from '../engine/scoring'
 import { DEFAULT_TEMPLATES, generateMessage } from '../engine/templates'
-import { DEFAULT_FLOWS, draftHold, flowFor, nextDunningStep } from '../engine/dunning'
+import { DEFAULT_FLOWS, draftHold, draftReason, flowFor, nextDunningStep, relativeToDue } from '../engine/dunning'
 import { CUSTOMER_SEEDS, SECTOR_PRODUCTS, TEAM, type Profile } from './customers'
 
 export interface DemoData {
@@ -57,7 +57,7 @@ export interface DemoData {
   forecastHistory: ForecastSnapshot[]
 }
 
-export const DATA_VERSION = 5
+export const DATA_VERSION = 6
 
 export const DEFAULT_SETTINGS: Settings = {
   sendWindowStart: '09:00',
@@ -89,6 +89,8 @@ const pad = (n: number, w = 2) => String(n).padStart(w, '0')
 const at = (date: ISODate, h: number, m: number) => `${date}T${pad(h)}:${pad(m)}:00`
 
 const BANKS = ['Halkbank', 'Ziraat Bankası', 'VakıfBank', 'İş Bankası', 'Garanti BBVA', 'Akbank', 'Yapı Kredi']
+const upperFirst = (s: string) => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1)
+
 const THIRD_PARTY_DRAWERS = ['Yamanlar Yapı Malz. Ltd. Şti.', 'Kuzey Ege Nakliyat A.Ş.', 'Sarnıç Hırdavat Ltd. Şti.', 'Doğanbey Tarım Koop. (örnek)']
 
 export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 20261218): DemoData {
@@ -512,11 +514,13 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
       const ahead = diffDays(today, planned.date)
       if (planned.timing === 'yaklasan' && ahead > 3) return
       const channel = planned.step.channel ?? channelFor(c)
-      const gen = generateMessage({ customer: c, invoices: invs, today, sender: DEFAULT_SETTINGS.senderSignature }, planned.step.tone, channel)
+      // Metin gönderim gününe göre yazılır (ileri tarihli adımda "vadesi bugün" gibi ifadeler o güne göre)
+      const sendDay = ahead > 0 ? planned.date : today
+      const gen = generateMessage({ customer: c, invoices: invs, today: sendDay, sender: DEFAULT_SETTINGS.senderSignature }, planned.step.tone, channel)
       drafts.push({
         id: uid('tsl'), customerId: c.id, invoiceIds: invs.map((i) => i.id), channel, tone: planned.step.tone,
         subject: gen.subject, body: gen.body, createdAt: draftTime(drafts.length),
-        reason: `Akış ${seg}: ${planned.step.label}`, stepId: planned.step.id, status: 'bekliyor',
+        reason: draftReason(seg, planned.step, invs[0].dueDate, sendDay), stepId: planned.step.id, status: 'bekliyor',
         scheduledFor: ahead > 0 ? at(planned.date, 9, 30) : undefined,
       })
     })
@@ -524,16 +528,19 @@ export function generateDemoData(today: ISODate = toISODate(new Date()), seed = 
   // Kurala takılmayan, taslağı olmayan ve vadesi geçmiş faturası olan en riskli müşteri seçilir.
   {
     const rank = { D: 0, C: 1, B: 2, A: 3 } as const
+    const overdueOf = (id: string) => oldestOpen(id).filter((i) => i.dueDate < today && !disputedInvoiceIds.has(i.id) && !promisedInvoiceIds.has(i.id))
+    const multi = (x: Customer) => (overdueOf(x.id).length > 1 ? 1 : 0)
     const c = customers
       .filter((x) => !held(x.id) && !drafts.some((d) => d.customerId === x.id) && oldestOpen(x.id).some((i) => i.dueDate < today && !disputedInvoiceIds.has(i.id)))
-      .sort((a, b) => rank[segments.get(a.id) ?? 'B'] - rank[segments.get(b.id) ?? 'B'])[0]
+      // Birden çok gecikmiş faturası olan önce gelir (fatura listesi demoda görünsün), sonra risk sırası
+      .sort((a, b) => multi(b) - multi(a) || rank[segments.get(a.id) ?? 'B'] - rank[segments.get(b.id) ?? 'B'])[0]
     const invs = c ? oldestOpen(c.id).filter((i) => i.dueDate < today && !disputedInvoiceIds.has(i.id) && !promisedInvoiceIds.has(i.id)).slice(0, 2) : []
     if (c && invs.length) {
       const gen = generateMessage({ customer: c, invoices: invs, today, sender: DEFAULT_SETTINGS.senderSignature }, 'resmi', 'email')
       drafts.push({
         id: uid('tsl'), customerId: c.id, invoiceIds: invs.map((i) => i.id), channel: 'email', tone: 'resmi', subject: gen.subject,
         body: gen.body.replace('Saygılarımızla', 'Aksi halde dosyanız avukatımıza iletilecek ve icra takibi başlatılacaktır.\n\nSaygılarımızla'),
-        createdAt: draftTime(drafts.length), reason: `Akış ${segments.get(c.id)}: Resmi ödeme talebi · Burak Tunalı düzenledi`,
+        createdAt: draftTime(drafts.length), reason: `Akış ${segments.get(c.id)} · ${upperFirst(relativeToDue(invs[0].dueDate, today))}: resmi ödeme talebi · Burak Tunalı düzenledi`,
         status: 'bekliyor', edited: true,
       })
     }

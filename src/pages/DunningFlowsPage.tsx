@@ -28,7 +28,8 @@ const PLACEHOLDERS: { key: string; hint: string }[] = [
   { key: 'gecikme_gun', hint: 'Gecikme günü' },
   { key: 'kalan_gun', hint: 'Vadeye kalan gün' },
   { key: 'fatura_sayisi', hint: 'Fatura sayısı' },
-  { key: 'fatura_listesi', hint: 'Fatura numaraları' },
+  { key: 'fatura_listesi', hint: 'Fatura numaraları ve tutarları (satır içi)' },
+  { key: 'fatura_satirlari', hint: 'Her fatura ayrı satırda: no · vade · tutar' },
   { key: 'soz_tarihi', hint: 'Ödeme sözü tarihi' },
   { key: 'gonderen', hint: 'İmza' },
 ]
