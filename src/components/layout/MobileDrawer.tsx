@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
-import { Logo } from '../ui/Logo'
+import { HomeLogo } from './HomeLogo'
 import { AgentStatus } from './AgentStatus'
 import { DailyProgress } from './DailyProgress'
 import { NavList } from './NavList'
@@ -37,7 +37,7 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
       >
         <SidebarGlow />
         <div className="relative flex h-16 items-center justify-between px-5">
-          <Logo inverted />
+          <HomeLogo inverted onClick={onClose} />
           <button type="button" onClick={onClose} className="rounded-lg p-2 text-brand-100 hover:bg-white/10" aria-label="Menüyü kapat">
             <X className="h-5 w-5" />
           </button>

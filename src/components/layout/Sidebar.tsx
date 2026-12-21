@@ -1,4 +1,4 @@
-import { Logo } from '../ui/Logo'
+import { HomeLogo } from './HomeLogo'
 import { AgentStatus } from './AgentStatus'
 import { CompanyBadge } from './CompanyBadge'
 import { DailyProgress } from './DailyProgress'
@@ -11,7 +11,7 @@ export function Sidebar() {
     <aside data-tour="menu" className="relative hidden w-[272px] shrink-0 flex-col border-r border-white/5 lg:flex">
       <SidebarGlow />
       <div className="relative flex h-16 items-center px-5">
-        <Logo inverted />
+        <HomeLogo inverted />
       </div>
       <div className="relative px-4 pb-3">
         <DailyProgress />

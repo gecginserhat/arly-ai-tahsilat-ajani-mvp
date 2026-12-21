@@ -6,7 +6,7 @@ import { findNavItem } from '../../lib/nav'
 import { formatLongDate } from '../../lib/format'
 import { useStore } from '../../store/useStore'
 import { Avatar } from '../ui/Avatar'
-import { Logo } from '../ui/Logo'
+import { HomeLogo } from './HomeLogo'
 import { Notifications } from './Notifications'
 import { demoNow } from '../../lib/demoClock'
 
@@ -33,7 +33,7 @@ export function Topbar({ onOpenMenu, onOpenSearch }: { onOpenMenu: () => void; o
         <button type="button" onClick={onOpenMenu} className="-ml-2 rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Menüyü aç">
           <Menu className="h-5 w-5" />
         </button>
-        <Logo className="lg:hidden" withMark={false} />
+        <HomeLogo className="lg:hidden" withMark={false} />
         <div className="hidden min-w-0 lg:block">
           <p className="truncate text-sm font-semibold text-slate-900">
             {greeting(now.getHours())}, {user.name.split(' ')[0]}
