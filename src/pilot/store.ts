@@ -55,7 +55,7 @@ export const useStore = create<PilotStore>()(
             try {
               if (raw) localStorage.setItem(`${name}-okunamayan`, raw)
             } catch { /* depolama kapalı */ }
-            queueMicrotask(() => useStore.setState({ loadError: true }))
+            queueMicrotask(() => useStore.setState(raw ? { loadError: true } : { saveError: true }))
             return null
           }
         },
