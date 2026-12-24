@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { checkCompliance, hasBlocking, nextSendSlot } from '../compliance'
-import type { Message } from '../../types'
-import { DEFAULT_SETTINGS } from '../../data/seed'
+import type { Message, Settings } from '../../types'
+
+const DEFAULT_SETTINGS: Settings = {
+  sendWindowStart: '09:00', sendWindowEnd: '18:00', weekdaysOnly: true, maxMessagesPerWeek: 2, minHoursBetween: 48,
+  senderSignature: 'Deneme Ambalaj',
+}
 
 const base = {
   body: 'Merhaba, faturanızın vadesi geçti.', channel: 'whatsapp' as const, customerId: 'c1', invoiceIds: ['i1'],

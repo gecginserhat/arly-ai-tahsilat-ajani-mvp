@@ -52,3 +52,10 @@ Kurallar baştan yazılmaz; bu noktalar `pilot` dalında küçük düzeltmelerle
 2. İtiraz bir faturaya bağlanırsa o fatura için, bağlanmazsa müşterinin tamamı için hatırlatma durur.
 3. Söz günü müşteri henüz listede görünmez; ertesi gün en üste çıkar.
 4. Dövizli satır alınır ama ayrı toplanır; TL toplamına ve TL sıralamasına girmez.
+
+## Aşama 1 sonucu
+Yukarıdaki dört karar onaylandı ve uygulandı. 1–5 numaralı sorunlar giderildi, her birinin testi var.
+- Zorunlu alanlar müşteri adı, vade ve kalan tutar. Kalan yoksa fatura tutarından ödenen çıkarılır.
+- Aynı fatura no farklı vadeyle gelirse taksit sayılır; birebir aynı satır tekrar sayılır ve kullanıcıya gösterilir.
+- Yeni listede azalan kalan, o gün yapılmış ödeme olarak yazılır. Listede olmayan fatura cevap gelene kadar açık kalır.
+- Listedeki telefon ya da e-posta kayıtlı olandan farklıysa kayıtlı olan korunur ve bildirilir.
