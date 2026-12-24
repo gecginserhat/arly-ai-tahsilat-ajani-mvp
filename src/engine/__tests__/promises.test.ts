@@ -18,8 +18,9 @@ describe('ödeme sözü değerlendirme', () => {
     expect(evaluatePromise(promise({ invoiceIds: [i.id] }), [i], TODAY)).toBe('bozuldu')
   })
 
-  it('dünkü söz için bir gün tolerans tanır', () => {
+  it('söz günü bekler, ertesi gün bozuldu sayar', () => {
     const i = inv({ issueDate: '2026-10-01', dueDate: '2026-11-01', amount: 1000 })
-    expect(evaluatePromise(promise({ invoiceIds: [i.id], promisedDate: '2026-12-17' }), [i], TODAY)).toBe('bekliyor')
+    expect(evaluatePromise(promise({ invoiceIds: [i.id], promisedDate: TODAY }), [i], TODAY)).toBe('bekliyor')
+    expect(evaluatePromise(promise({ invoiceIds: [i.id], promisedDate: '2026-12-17' }), [i], TODAY)).toBe('bozuldu')
   })
 })

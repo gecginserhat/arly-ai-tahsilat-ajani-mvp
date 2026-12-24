@@ -3,7 +3,7 @@ import { acceptedRows, checkTotals, IMPORT_FIELDS, missingFields, prepare, valid
 import { formatDateTR } from '../engine/text'
 import { today } from '../pilot/clock'
 import { conflicts, matchCustomers, type Answer, type ApplyReport } from '../pilot/mergeList'
-import { pickData, useStore } from '../pilot/store'
+import { baseData, useStore } from '../pilot/store'
 import type { Sheet } from '../pilot/readFile'
 import { money } from './format'
 import { MissingQuestion } from './MissingQuestion'
@@ -16,7 +16,7 @@ const show = (v: unknown) => (typeof v === 'number' ? v.toLocaleString('tr-TR', 
 interface Props {
   fileName: string
   sheets: Sheet[]
-  onClose: () => void
+  onClose: (done: boolean) => void
 }
 
 export function ImportFlow({ fileName, sheets, onClose }: Props) {
@@ -39,7 +39,7 @@ export function ImportFlow({ fileName, sheets, onClose }: Props) {
   const accepted = useMemo(() => acceptedRows(results, keep), [results, keep])
   const totals = useMemo(() => checkTotals(results, accepted), [results, accepted])
   // Uygulandıktan sonra yeniden eşlenmesin; yalnız denetim adımında hesaplanır
-  const matching = useMemo(() => (step === 'kontrol' ? matchCustomers(pickData(useStore.getState()), accepted) : null), [step, accepted])
+  const matching = useMemo(() => (step === 'kontrol' ? matchCustomers(baseData(useStore.getState()), accepted) : null), [step, accepted])
 
   const go = (s: typeof step) => { setStep(s); scrollTo(0, 0) }
   const reset = (next: { headerRow: number; map: ColumnMap }) => { setSetup(next); setKeep(new Set()); setAnswers({}) }
@@ -74,7 +74,7 @@ export function ImportFlow({ fileName, sheets, onClose }: Props) {
       </label>
     )
     return (
-      <Screen title="Sütunlar doğru mu?" sub={fileName} onBack={onClose} back="Vazgeç"
+      <Screen title="Sütunlar doğru mu?" sub={fileName} onBack={() => onClose(false)} back="Vazgeç"
         action={<button className="main" disabled={missing.length > 0} onClick={() => go('kontrol')}>Satırları kontrol et</button>}
         why={missing.length ? `Seçilmesi gereken: ${missing.join(', ')}` : ''}>
         {sheets.length > 1 && (
@@ -171,7 +171,7 @@ export function ImportFlow({ fileName, sheets, onClose }: Props) {
     [report.untouched.length, 'kayıtlı faturanın satırı okunamadı, eski hâliyle duruyor'],
   ].filter(([n]) => n) as [number, string][]
   return (
-    <Screen title="Liste yüklendi" sub={fileName} action={<button className="main" onClick={onClose}>Tamam</button>}>
+    <Screen title="Liste yüklendi" sub={fileName} action={<button className="main" onClick={() => onClose(true)}>Tamam</button>}>
       <ul className="rows">{lines.map(([n, t]) => <li key={t}><span>{t[0].toLocaleUpperCase('tr-TR') + t.slice(1)}</span><b>{n}</b></li>)}</ul>
       {report.notes.length > 0 && <div className="note"><ul>{report.notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
       <MissingQuestion ids={report.missing} />

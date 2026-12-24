@@ -1,6 +1,5 @@
 /** Ödeme sözü durum güncellemesi: tutuldu mu, bozuldu mu? */
 import type { ISODate, Invoice, PaymentPromise, PromiseStatus } from '../types'
-import { addDays } from './dates'
 import { round2 } from './invoices'
 
 export const PROMISE_STATUS_LABEL: Record<PromiseStatus, string> = {
@@ -23,11 +22,11 @@ export function paidSincePromise(p: PaymentPromise, invoices: Invoice[], asOf: I
 /**
  * Bekleyen sözleri değerlendirir:
  * - söz tutarının %95'i tahsil edildiyse → tutuldu
- * - söz tarihi geçtiyse (1 gün tolerans) ve tahsilat yoksa → bozuldu
+ * - söz günü bittiyse (ertesi gün) ve tahsilat yoksa → bozuldu
  */
 export function evaluatePromise(p: PaymentPromise, invoices: Invoice[], today: ISODate): PromiseStatus {
   if (p.status !== 'bekliyor') return p.status
   if (paidSincePromise(p, invoices, today) >= p.amount * 0.95) return 'tutuldu'
-  if (addDays(p.promisedDate, 1) < today) return 'bozuldu'
+  if (p.promisedDate < today) return 'bozuldu'
   return 'bekliyor'
 }

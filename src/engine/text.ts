@@ -1,6 +1,6 @@
 /** Motor içinde kullanılan metin yardımcıları (arayüzden bağımsız) */
 import type { ISODate } from '../types'
-import { parseDate } from './dates'
+import { parseDate, TR_MONTHS } from './dates'
 
 const tl = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -11,6 +11,13 @@ export function formatTLPlain(n: number): string {
 export function formatDateTR(value: ISODate): string {
   const d = parseDate(value)
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
+}
+
+/** 2026-12-23 → "23 Aralık" */
+export function formatDayMonthTR(value: ISODate): string {
+  const d = parseDate(value)
+  const m = TR_MONTHS[d.getMonth()]
+  return `${d.getDate()} ${m[0].toLocaleUpperCase('tr-TR')}${m.slice(1)}`
 }
 
 /** Türkçe karakterleri sadeleştirip küçük harfe çevirir (karşılaştırma için) */

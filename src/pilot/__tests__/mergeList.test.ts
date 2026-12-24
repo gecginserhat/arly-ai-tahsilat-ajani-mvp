@@ -150,6 +150,18 @@ describe('saklama', () => {
     expect(Math.abs(Date.parse(useStore.getState().uploads[0].at) - Date.now())).toBeLessThan(5000)
     vi.unstubAllGlobals()
   })
+  it('gerçek liste yüklenince örnek veri karışmadan gider', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} })
+    vi.resetModules()
+    const { useStore } = await import('../store')
+    useStore.getState().loadSample()
+    expect(useStore.getState().sample).toBe(true)
+    const rows = read([['Deniz Mobilya', 'D1', '01.11.2026', 1000]])
+    useStore.getState().apply({ rows, accepted: acceptedRows(rows), answers: {}, fileName: 'x.csv' })
+    expect(useStore.getState()).toMatchObject({ sample: false, promises: [], messages: [] })
+    expect(useStore.getState().invoices.length).toBe(1)
+    vi.unstubAllGlobals()
+  })
   it('bozuk kaydı silmez, kenara koyar ve bildirir', async () => {
     const mem = new Map<string, string>([['arly-pilot', '{yarım']])
     vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: () => {} })

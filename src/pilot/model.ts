@@ -38,9 +38,11 @@ export interface PilotData {
   disputes: Dispute[]
   messages: Message[]
   uploads: Upload[]
+  /** Uydurma örnek veri; gerçek liste yüklenince yerini ona bırakır */
+  sample?: boolean
 }
 
-export const emptyData = (): PilotData => ({ customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [] })
+export const emptyData = (): PilotData => ({ customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [], sample: false })
 
 /** crypto.randomUUID yalnız https'te vardır; bu her yerde çalışır */
 export const makeId = (): string => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')

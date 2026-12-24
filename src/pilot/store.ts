@@ -2,6 +2,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { answerMissing, applyList, type ApplyInput, type ApplyReport } from './mergeList'
+import { sampleDay } from '../samples/day'
 import { now } from './clock'
 import { emptyData, type PilotData } from './model'
 
@@ -14,10 +15,14 @@ interface PilotStore extends PilotData {
   loadError: boolean
   apply: (input: Omit<ApplyInput, 'now'>) => ApplyReport
   answerMissing: (ids: string[], paid: boolean) => void
+  loadSample: () => void
   clear: () => void
 }
 
-export const pickData = ({ customers, invoices, promises, disputes, messages, uploads }: PilotData): PilotData => ({ customers, invoices, promises, disputes, messages, uploads })
+export const pickData = ({ customers, invoices, promises, disputes, messages, uploads, sample }: PilotData): PilotData => ({ customers, invoices, promises, disputes, messages, uploads, sample })
+
+/** Yeni listenin ekleneceği veri: örnek veri gerçek listeyle karışmaz */
+export const baseData = (s: PilotData): PilotData => (s.sample ? emptyData() : pickData(s))
 
 const setSaveError = (saveError: boolean) => {
   // Kayıt sırasında store güncellemesi iç içe girmesin
@@ -33,11 +38,12 @@ export const useStore = create<PilotStore>()(
       saveError: false,
       loadError: false,
       apply: (input) => {
-        const { data, report } = applyList(pickData(get()), { ...input, now: now() })
+        const { data, report } = applyList(baseData(get()), { ...input, now: now() })
         set(data)
         return report
       },
       answerMissing: (ids, paid) => set(answerMissing(pickData(get()), ids, paid, now())),
+      loadSample: () => set(sampleDay(now())),
       clear: () => set({ ...emptyData(), loadError: false }),
     }),
     {
