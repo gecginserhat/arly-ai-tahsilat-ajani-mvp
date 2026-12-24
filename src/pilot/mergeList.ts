@@ -5,7 +5,7 @@
 import type { Currency, ImportRow } from '../engine/importer'
 import { openAmount, round2 } from '../engine/invoices'
 import { nameSimilarity, normalizeTR } from '../engine/text'
-import { toISODate } from '../engine/dates'
+import { localStamp, toISODate } from '../engine/dates'
 import { makeId, type PilotCustomer, type PilotData, type PilotInvoice } from './model'
 
 /** Yalnız harf büyüklüğü, noktalama, Türkçe harf ve kısaltma farkını giderir: "ABC San. ve Tic. A.Ş." = "abc sanayi ticaret as" */
@@ -340,12 +340,13 @@ export function applyList(data: PilotData, input: ApplyInput): { data: PilotData
   return {
     data: {
       ...data,
+      pending: data.pending && { ...data.pending, customerId: idOf.get(data.pending.customerId) ?? data.pending.customerId },
       customers: [...customers.values()],
       invoices: [...invoices.values()],
       promises: move(data.promises),
       disputes: move(data.disputes),
       messages: move(data.messages),
-      uploads: [...data.uploads, { id: newId(), at: input.now.toISOString(), fileName: input.fileName, invoiceCount: input.accepted.length }],
+      uploads: [...data.uploads, { id: newId(), at: localStamp(input.now), fileName: input.fileName, invoiceCount: input.accepted.length }],
     },
     report,
   }

@@ -2,7 +2,7 @@
  * Uyum kontrolü: mesaj onaylanmadan önce gösterilecek uyarılar.
  * Mesai saati, hafta sonu, sıklık sınırı, tehditkâr ifade, kişisel veri, açık itiraz ve bekleyen söz.
  */
-import type { Channel, Dispute, ISODateTime, Message, PaymentPromise, Settings } from '../types'
+import type { Dispute, Message, PaymentPromise, Settings } from '../types'
 import { addDays, isWeekend, nextBusinessDay, toISODate } from './dates'
 import { formatDateTR } from './text'
 
@@ -12,32 +12,46 @@ export interface ComplianceIssue {
   code: string
   level: ComplianceLevel
   message: string
-  /** Engel zamanla kalkıyorsa (ör. sıklık sınırı), gönderimin mümkün olduğu ilk an */
-  until?: Date
 }
+
+/** Kelime başı; \b Türkçe harflerde yanlış çalışır. Metin önce Türkçe kurallarla küçük harfe çevrilir. */
+const word = (p: string) => new RegExp(`(?<!\\p{L})(?:${p})\\p{L}*`, 'u')
 
 /** Tehditkâr / baskı içeren ifadeler (yasal olarak riskli, itibar zedeleyici) */
 const THREAT_PATTERNS: [RegExp, string][] = [
-  [/\b(icra|haciz|hacz)\p{L}*/iu, 'icra/haciz'],
-  [/mahkeme\p{L}*/iu, 'mahkeme'],
-  [/avukat\p{L}*/iu, 'avukat'],
-  [/kara ?liste\p{L}*/iu, 'kara liste'],
-  [/sonuçlarına katlan\p{L}*/iu, 'sonuçlarına katlanma'],
-  [/(rezil|teşhir|ifşa)\p{L}*/iu, 'teşhir/ifşa'],
-  [/(ailenize|ailene|işyerinize gel|kapınıza gel)\p{L}*/iu, 'kişisel baskı'],
-  [/son (uyarı|kez)\p{L}*/iu, 'son uyarı'],
+  [word('icra(?!at)|hacz|haciz'), 'icra/haciz'],
+  [word('mahkeme|dava aç'), 'mahkeme'],
+  [word('avukat'), 'avukat'],
+  [word('kara ?liste'), 'kara liste'],
+  [word('sonuçlarına katlan'), 'sonuçlarına katlanma'],
+  [word('rezil|teşhir|ifşa'), 'teşhir/ifşa'],
+  [word('ailenize|ailene|işyerinize gel|kapınıza gel'), 'kişisel baskı'],
+  [word('son (?:uyarı|kez)'), 'son uyarı'],
 ]
 
-const LEGAL_PATTERNS = /(yasal (yol|süreç|takip)|hukuki (süreç|işlem))\p{L}*/iu
+/** Hatırlatma mesajı tanıtım içeremez; tanıtım ticari ileti sayılır ve ayrı izin ister */
+const PROMO_PATTERNS: [RegExp, string][] = [
+  [word('kampanya'), 'kampanya'],
+  [word('indirim'), 'indirim'],
+  [word('promosyon'), 'promosyon'],
+  [word('hediye'), 'hediye'],
+  [word('fırsat'), 'fırsat'],
+  [word('size özel|yeni ürün|yeni sezon'), 'ürün tanıtımı'],
+]
 
-/** Metindeki baskı/tehdit ifadeleri (onayı engeller) ve yasal süreç ifadesi (uyarı) */
-export function riskyLanguage(body: string): { threats: string[]; legal: boolean } {
-  return { threats: THREAT_PATTERNS.filter(([re]) => re.test(body)).map(([, label]) => label), legal: LEGAL_PATTERNS.test(body) }
+const LEGAL_PATTERNS = word('yasal (?:yol|süreç|takip|işlem)|hukuki (?:süreç|işlem|yol)')
+
+/** Metindeki baskı ve tanıtım ifadeleri (engeller), yasal süreç ifadesi (uyarır) */
+export function riskyLanguage(body: string): { threats: string[]; promos: string[]; legal: boolean } {
+  const text = body.toLocaleLowerCase('tr-TR')
+  // "ICRA", "KAMPANYA" gibi İngilizce klavyeyle yazılmış büyük harfler de yakalansın
+  const plain = body.toLowerCase()
+  const hits = (list: [RegExp, string][]) => list.filter(([re]) => re.test(text) || re.test(plain)).map(([, label]) => label)
+  return { threats: hits(THREAT_PATTERNS), promos: hits(PROMO_PATTERNS), legal: LEGAL_PATTERNS.test(text) }
 }
 
 export interface ComplianceInput {
   body: string
-  channel: Channel
   customerId: string
   invoiceIds: string[]
   now: Date
@@ -75,7 +89,7 @@ export function checkCompliance(input: ComplianceInput): ComplianceIssue[] {
     issues.push({
       code: 'mesai_disi',
       level: 'uyari',
-      message: `Gönderim saatleri (${settings.sendWindowStart}–${settings.sendWindowEnd}${settings.weekdaysOnly ? ', hafta içi' : ''}) dışındasınız. Onaylarsanız mesaj ${formatDateTR(toISODate(slot))} ${settings.sendWindowStart} için planlanır.`,
+      message: 'Şu an mesai saatleri dışında. Müşteriye mesai saatinde yazmak daha uygun olur.',
     })
   }
 
@@ -85,39 +99,34 @@ export function checkCompliance(input: ComplianceInput): ComplianceIssue[] {
   const weekAgo = now.getTime() - 7 * 86_400_000
   const lastWeek = outgoing.filter((m) => new Date(m.at).getTime() >= weekAgo).length
   if (lastWeek >= settings.maxMessagesPerWeek) {
-    // Pencereden ilk çıkacak mesajın 7 gün sonrası → sınır açılır; ardından ilk uygun gönderim saati
-    const inWindow = outgoing.filter((m) => new Date(m.at).getTime() >= weekAgo).reverse()
-    const release = new Date(new Date(inWindow[lastWeek - settings.maxMessagesPerWeek].at).getTime() + 7 * 86_400_000)
-    const until = nextSendSlot(release, settings) ?? release
-    issues.push({
-      code: 'siklik',
-      level: 'engel',
-      message: `Bu müşteriye son 7 günde ${lastWeek} mesaj gönderildi (sınır: ${settings.maxMessagesPerWeek}). Şimdi gönderilemez; ${formatDateTR(toISODate(until))} itibarıyla planlanabilir.`,
-      until,
-    })
+    issues.push({ code: 'siklik', level: 'uyari', message: `Bu müşteriye son 7 günde ${lastWeek} mesaj gönderdiniz. Cevap için biraz beklemek iyi olabilir.` })
   } else if (outgoing[0]) {
     const hours = (now.getTime() - new Date(outgoing[0].at).getTime()) / 3_600_000
     if (hours < settings.minHoursBetween) {
       issues.push({
         code: 'yakin_mesaj',
         level: 'uyari',
-        message: `Son mesaj ${Math.max(1, Math.round(hours))} saat önce gönderildi; iki mesaj arasında en az ${settings.minHoursBetween} saat olması önerilir.`,
+        message: `Bu müşteriye ${hours < 1 ? 'az önce' : `${Math.round(hours)} saat önce`} mesaj gönderdiniz. Yeniden yazmadan önce bir gün beklemek iyi olabilir.`,
       })
     }
   }
 
-  const { threats, legal } = riskyLanguage(input.body)
+  const { threats, promos, legal } = riskyLanguage(input.body)
   if (threats.length) {
     issues.push({
       code: 'tehdit',
       level: 'engel',
-      message: `Tehditkâr veya baskı içeren ifade: ${threats.join(', ')}. Tahsilat mesajlarında bu tür ifadeler kullanılmamalı.`,
+      message: `Metinde baskı olarak anlaşılabilecek ifade var: ${threats.join(', ')}. Göndermeden önce çıkarın.`,
     })
-  } else if (legal) {
+  }
+  if (promos.length) {
+    issues.push({ code: 'tanitim', level: 'engel', message: `Metinde tanıtım ifadesi var: ${promos.join(', ')}. Bu mesaj yalnız borcu hatırlatır; çıkarın.` })
+  }
+  if (legal && !threats.length) {
     issues.push({
       code: 'yasal_ifade',
       level: 'uyari',
-      message: 'Metin yasal süreçten söz ediyor. Bu tür bir yazı finans müdürünün onayıyla gönderilmeli.',
+      message: 'Metin yasal süreçten söz ediyor. Müşteriye baskı gibi gelebilir.',
     })
   }
 
@@ -129,22 +138,14 @@ export function checkCompliance(input: ComplianceInput): ComplianceIssue[] {
     })
   }
 
-  if (input.channel === 'sms' && input.body.length > 160) {
-    issues.push({
-      code: 'sms_uzun',
-      level: 'bilgi',
-      message: `SMS ${input.body.length} karakter; ${Math.ceil(input.body.length / 153)} parça olarak gönderilir.`,
-    })
-  }
-
   const openDispute = input.disputes.find(
-    (d) => d.status !== 'cozuldu' && input.invoiceIds.includes(d.invoiceId),
+    (d) => d.status !== 'cozuldu' && d.customerId === input.customerId && (!d.invoiceId || input.invoiceIds.includes(d.invoiceId)),
   )
   if (openDispute) {
     issues.push({
       code: 'acik_itiraz',
       level: 'uyari',
-      message: 'Bu faturada çözülmemiş bir itiraz var. İtiraz sonuçlanmadan hatırlatma göndermek ilişkiyi zedeleyebilir.',
+      message: 'Bu müşterinin çözülmemiş bir itirazı var. Önce onu sonuçlandırın.',
     })
   }
 
@@ -164,10 +165,3 @@ export function checkCompliance(input: ComplianceInput): ComplianceIssue[] {
 }
 
 export const hasBlocking = (issues: ComplianceIssue[]) => issues.some((i) => i.level === 'engel')
-/** Metin düzeltilmeden aşılamayan engel var mı? (zamanla kalkan engeller hariç) */
-export const hasHardBlock = (issues: ComplianceIssue[]) => issues.some((i) => i.level === 'engel' && !i.until)
-/** Zamanla kalkan engellerin en geç bitişi */
-export const blockedUntil = (issues: ComplianceIssue[]): Date | undefined =>
-  issues.filter((i) => i.level === 'engel' && i.until).map((i) => i.until!).sort((a, b) => b.getTime() - a.getTime())[0]
-
-export type { ISODateTime }

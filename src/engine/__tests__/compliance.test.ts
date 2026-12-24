@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkCompliance, hasBlocking, nextSendSlot } from '../compliance'
+import { checkCompliance, hasBlocking, nextSendSlot, riskyLanguage } from '../compliance'
 import type { Message, Settings } from '../../types'
 
 const DEFAULT_SETTINGS: Settings = {
@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS: Settings = {
 }
 
 const base = {
-  body: 'Merhaba, faturanızın vadesi geçti.', channel: 'whatsapp' as const, customerId: 'c1', invoiceIds: ['i1'],
+  body: 'Merhaba, faturanızın vadesi geçti.', customerId: 'c1', invoiceIds: ['i1'],
   settings: DEFAULT_SETTINGS, messages: [] as Message[], disputes: [], promises: [],
 }
 const friday10 = new Date(2026, 11, 18, 10, 0)
@@ -30,13 +30,19 @@ describe('uyum kontrolü', () => {
     expect(hasBlocking(issues)).toBe(true)
   })
 
-  it('haftalık sıklık sınırını uygular', () => {
+  it.each(['İcra', 'İCRAYA vereceğiz', 'ICRA takibi', 'Avukatımız arayacak', 'SON UYARI'])('büyük harfle yazılmış tehdidi yakalar: %s', (t) => {
+    expect(riskyLanguage(t).threats.length).toBe(1)
+  })
+  it('tanıtım ifadesini engeller, masum kelimeye takılmaz', () => {
+    expect(hasBlocking(checkCompliance({ ...base, now: friday10, body: 'Yıl sonu KAMPANYASI ve %20 indirim!' }))).toBe(true)
+    expect(riskyLanguage('Son ödeme gününüz geçti. İcraat raporu ektedir.')).toEqual({ threats: [], promos: [], legal: false })
+  })
+
+  it('haftada ikiden fazla mesajda uyarır, engellemez', () => {
     const msg = (at: string): Message => ({ id: at, customerId: 'c1', invoiceIds: [], direction: 'giden', channel: 'whatsapp', at, body: '' })
     const issues = checkCompliance({ ...base, now: friday10, messages: [msg('2026-12-14T10:00:00'), msg('2026-12-16T10:00:00')] })
     const freq = issues.find((i) => i.code === 'siklik')!
-    expect(freq.level).toBe('engel')
-    // 14.12 10:00'daki mesaj pencereden 21.12 10:00'da çıkar → o an gönderilebilir
-    expect([freq.until!.getDate(), freq.until!.getHours()]).toEqual([21, 10])
+    expect(freq.level).toBe('uyari')
   })
 
   it('açık itiraz ve bekleyen söz için uyarır', () => {

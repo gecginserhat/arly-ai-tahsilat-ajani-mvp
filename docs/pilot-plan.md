@@ -59,3 +59,10 @@ Yukarıdaki dört karar onaylandı ve uygulandı. 1–5 numaralı sorunlar gider
 - Aynı fatura no farklı vadeyle gelirse taksit sayılır; birebir aynı satır tekrar sayılır ve kullanıcıya gösterilir.
 - Yeni listede azalan kalan, o gün yapılmış ödeme olarak yazılır. Listede olmayan fatura cevap gelene kadar açık kalır.
 - Listedeki telefon ya da e-posta kayıtlı olandan farklıysa kayıtlı olan korunur ve bildirilir.
+
+## Aşama 2 sonucu
+Bugün, Müşteri, Liste yükle ve Ayarlar ekranları ile mesaj hazırlama tamam. 6–10 ve 13 numaralı sorunlar giderildi.
+- Mesajı uygulama göndermez; metni wa.me, e-posta ya da kopyalama ile dışarı verir. Kullanıcı "Evet, gönderdim" demeden kayda geçmez.
+- Tehdit ve tanıtım ifadesi olan metin dışarı açılmaz. Sıklık, mesai saati ve bekleyen söz yalnız uyarır.
+- Sabit hatta WhatsApp düğmesi kapalıdır; cep numarası istenir.
+- Yedek tek JSON dosyasıdır, geri yüklemeden önce bütün içeriği denetlenir.

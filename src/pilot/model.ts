@@ -1,5 +1,5 @@
 import type { Currency } from '../engine/importer'
-import type { Dispute, Invoice, ISODate, ISODateTime, Message, PaymentPromise } from '../types'
+import type { ContactChannel, Dispute, Invoice, ISODate, ISODateTime, Message, PaymentPromise, Tone } from '../types'
 
 export interface Note {
   id: string
@@ -31,7 +31,24 @@ export interface Upload {
   invoiceCount: number
 }
 
+export interface PilotSettings {
+  businessName: string
+  signature: string
+  tone: Tone
+}
+
+/** Açılan ama gönderilip gönderilmediği henüz sorulmamış mesaj */
+export interface PendingMessage {
+  customerId: string
+  invoiceIds: string[]
+  channel: ContactChannel
+  body: string
+  at: ISODateTime
+}
+
 export interface PilotData {
+  settings: PilotSettings
+  pending: PendingMessage | null
   customers: PilotCustomer[]
   invoices: PilotInvoice[]
   promises: PaymentPromise[]
@@ -42,7 +59,7 @@ export interface PilotData {
   sample?: boolean
 }
 
-export const emptyData = (): PilotData => ({ customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [], sample: false })
+export const emptyData = (): PilotData => ({ settings: { businessName: '', signature: '', tone: 'nazik' }, pending: null, customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [], sample: false })
 
 /** crypto.randomUUID yalnız https'te vardır; bu her yerde çalışır */
 export const makeId = (): string => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')

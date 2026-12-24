@@ -18,6 +18,12 @@ export function toISODate(d: Date): ISODate {
   return `${y}-${m}-${day}`
 }
 
+/** Cihaz saatiyle damga (yyyy-aa-ggTss:dd:ss). UTC'ye çevrilmez; gece yarısından sonra gün kaymaz. */
+export function localStamp(d: Date): string {
+  const t = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':')
+  return `${toISODate(d)}T${t}`
+}
+
 export function addDays(value: ISODate | Date, days: number): ISODate {
   const d = parseDate(value)
   d.setDate(d.getDate() + days)

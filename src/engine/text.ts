@@ -8,6 +8,11 @@ export function formatTLPlain(n: number): string {
   return `${tl.format(n)} TL`
 }
 
+/** 1.250,00 TL · 300,00 USD */
+export function formatMoneyPlain(n: number, currency = 'TRY'): string {
+  return `${tl.format(n)} ${currency === 'TRY' ? 'TL' : currency}`
+}
+
 export function formatDateTR(value: ISODate): string {
   const d = parseDate(value)
   return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`

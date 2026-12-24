@@ -6,31 +6,9 @@ export type ISODate = string
 export type ISODateTime = string
 
 export type Channel = 'whatsapp' | 'email' | 'sms'
-export type ContactChannel = Channel | 'phone'
+/** diger: kullanıcı metni kopyalayıp kendi seçtiği yerden gönderdi */
+export type ContactChannel = Channel | 'phone' | 'diger'
 export type Tone = 'nazik' | 'net' | 'resmi'
-export type Segment = 'A' | 'B' | 'C' | 'D'
-
-export interface Customer {
-  id: string
-  /** ERP cari kodu, örn. 120.01.007 */
-  code: string
-  name: string
-  shortName: string
-  sector: string
-  city: string
-  taxNo: string
-  contactName: string
-  contactTitle: string
-  phone: string
-  email: string
-  preferredChannel: ContactChannel
-  creditLimit: number
-  paymentTermDays: number
-  assignedTo: string
-  customerSince: ISODate
-  notes?: string
-}
-
 export type PaymentMethod = 'havale' | 'cek' | 'senet' | 'kredi_karti' | 'nakit'
 
 export interface Payment {
@@ -52,24 +30,6 @@ export interface Invoice {
 }
 
 export type InvoiceStatus = 'odendi' | 'kismi' | 'acik' | 'gecikmis'
-
-export type ChequeKind = 'cek' | 'senet'
-export type ChequeStatus = 'portfoyde' | 'tahsilde' | 'tahsil_edildi' | 'karsiliksiz' | 'ciro_edildi' | 'protestolu'
-
-export interface Cheque {
-  id: string
-  kind: ChequeKind
-  no: string
-  customerId: string
-  bank?: string
-  drawer: string
-  amount: number
-  issueDate: ISODate
-  dueDate: ISODate
-  status: ChequeStatus
-  invoiceIds: string[]
-  note?: string
-}
 
 export type PromiseStatus = 'bekliyor' | 'tutuldu' | 'bozuldu'
 
@@ -137,19 +97,6 @@ export interface ReplyClassification {
   keywords: string[]
   suggestedAction: string
   engine: 'kural'
-}
-
-export interface InboundReply {
-  id: string
-  customerId: string
-  channel: Channel
-  receivedAt: ISODateTime
-  body: string
-  invoiceIds: string[]
-  agent: ReplyClassification
-  userLabel?: ReplyLabel
-  handled: boolean
-  handledAction?: string
 }
 
 export type CallOutcome = 'soz_verdi' | 'ulasilamadi' | 'itiraz' | 'tekrar_ara' | 'odedi'
