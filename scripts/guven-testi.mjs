@@ -81,6 +81,10 @@ const visible = (l) => l.waitFor({ timeout: 3000 }).then(() => true, () => false
 const tab = (page, name) => page.locator('nav').getByText(name).click()
 
 const a = await phone()
+await visible(a.locator('h1', { hasText: 'Bugün kimi' }))
+await shot(a, 'acilis')
+await a.getByText('Örnek listeyle dene').click()
+await tab(a, 'Liste yükle')
 await a.locator('.samples summary').click()
 await a.getByText('Üstte rapor başlığı').click()
 await a.getByText('Satırları kontrol et').click()

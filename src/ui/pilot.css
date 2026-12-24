@@ -138,3 +138,15 @@ main:has(footer.send) { padding-bottom: 150px; }
 .remind { margin: 0 0 28px; }
 .remind p { margin-bottom: 14px; }
 .remind .note { background: #fff; }
+
+/* Açılış */
+.wide { width: 100%; margin-bottom: 12px; }
+.shot { margin: 36px 0 0; }
+.shot .open { padding: 22px 24px 8px; margin: 0; }
+.shot .open > span { display: block; }
+.shot figcaption { margin-top: 10px; }
+.steps { margin: 0; padding: 0 0 0 26px; }
+.steps li { margin-bottom: 14px; padding-left: 4px; }
+.steps li::marker { font-weight: 700; }
+.nots { list-style: disc; padding-left: 22px; }
+.nots li { margin-bottom: 10px; }

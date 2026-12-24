@@ -6,6 +6,7 @@ import { localStamp, toISODate } from '../engine/dates'
 import { paidSincePromise } from '../engine/promises'
 import { formatDayMonthTR } from '../engine/text'
 import { applyPayment, applyReply, type ReplyRecord } from './reply'
+import { isSampleFile, isTrial } from '../samples'
 import { sampleDay } from '../samples/day'
 import { now } from './clock'
 import { emptyData, makeId, type PendingMessage, type PilotData, type PilotSettings } from './model'
@@ -51,7 +52,7 @@ interface PilotStore extends PilotData {
 export const pickData = ({ backup, settings, pending, customers, invoices, promises, disputes, messages, uploads, sample }: PilotData): PilotData => ({ backup, settings, pending, customers, invoices, promises, disputes, messages, uploads, sample })
 
 /** Yeni listenin ekleneceği veri: örnek veri gerçek listeyle karışmaz */
-export const baseData = (s: PilotData): PilotData => (s.sample ? { ...emptyData(), settings: s.settings } : pickData(s))
+export const baseData = (s: PilotData, fileName: string): PilotData => (s.sample || (isTrial(s) && !isSampleFile(fileName)) ? { ...emptyData(), settings: s.settings } : pickData(s))
 
 const setSaveError = (saveError: boolean) => {
   // Kayıt sırasında store güncellemesi iç içe girmesin
@@ -75,7 +76,7 @@ export const useStore = create<PilotStore>()(
       saveError: false,
       loadError: false,
       apply: (input) => {
-        const { data, report } = applyList(baseData(get()), { ...input, now: now() })
+        const { data, report } = applyList(baseData(get(), input.fileName), { ...input, now: now() })
         set({ ...data, undo: null })
         // Yer azalınca tarayıcının bu kaydı kendiliğinden silmemesini iste; reddedilirse yedek hatırlatması kalır
         void globalThis.navigator?.storage?.persist?.().catch(() => false)

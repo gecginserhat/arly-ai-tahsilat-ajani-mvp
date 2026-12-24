@@ -83,3 +83,8 @@ Cevap işaretleme tamam. 11 ve 12 numaralı sorunlar giderildi.
 - Yedek ayrı bir tarayıcı profilinde geri yüklenerek denendi, veri birebir aynı çıktı.
 - İki sekme açıkken eski sekmenin yeni kaydın üstüne yazması engellendi.
 - Harici yapay zekâ çağrısı ve anahtar ekranı zaten taşınmamıştı; kaynakta olmadığını test denetler.
+
+## Aşama 5 sonucu
+Açılış sayfası hazır: ne yaptığı, örnekle deneme, kendi listesini yükleme, verinin yeri, neyi yapmadığı. Uydurma sayı, yorum ya da kullanıcı iddiası yok.
+- Sorunlu deneme dosyaları yalnız örnek açıkken görünür ve gerçek listeyle karışmaz.
+- Yayın adımları `docs/yayin.md` içinde. Yayını hesap sahibi yapar.

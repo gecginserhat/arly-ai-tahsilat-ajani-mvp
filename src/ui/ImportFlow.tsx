@@ -39,7 +39,7 @@ export function ImportFlow({ fileName, sheets, onClose }: Props) {
   const accepted = useMemo(() => acceptedRows(results, keep), [results, keep])
   const totals = useMemo(() => checkTotals(results, accepted), [results, accepted])
   // Uygulandıktan sonra yeniden eşlenmesin; yalnız denetim adımında hesaplanır
-  const matching = useMemo(() => (step === 'kontrol' ? matchCustomers(baseData(useStore.getState()), accepted) : null), [step, accepted])
+  const matching = useMemo(() => (step === 'kontrol' ? matchCustomers(baseData(useStore.getState(), fileName), accepted) : null), [step, accepted, fileName])
 
   const go = (s: typeof step) => { setStep(s); scrollTo(0, 0) }
   const reset = (next: { headerRow: number; map: ColumnMap }) => { setSetup(next); setKeep(new Set()); setAnswers({}) }

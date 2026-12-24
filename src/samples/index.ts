@@ -21,3 +21,7 @@ export async function loadSample(file: string): Promise<ArrayBuffer> {
   const bin = head.endsWith(';base64') ? atob(data) : decodeURIComponent(data)
   return Uint8Array.from(bin, (c) => c.charCodeAt(0)).buffer
 }
+
+export const isSampleFile = (name: string) => SAMPLES.some((s) => s.file === name)
+/** Örnek gün ya da yalnız deneme dosyaları açık; gerçek liste bunlarla karışmaz */
+export const isTrial = (d: { sample?: boolean; uploads: { fileName: string }[] }) => !!d.sample || (d.uploads.length > 0 && d.uploads.every((u) => isSampleFile(u.fileName)))

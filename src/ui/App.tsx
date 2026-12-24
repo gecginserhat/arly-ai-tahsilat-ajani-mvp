@@ -4,11 +4,12 @@ import { formatDateTR } from '../engine/text'
 import { today as readToday } from '../pilot/clock'
 import { FileError, readFile, type Sheet } from '../pilot/readFile'
 import { pickData, useStore } from '../pilot/store'
-import { loadSample, SAMPLES } from '../samples'
+import { isTrial, loadSample, SAMPLES } from '../samples'
 import { BackupReminder } from './Backup'
 import { Customer } from './Customer'
 import { Customers } from './Customers'
 import { ImportFlow } from './ImportFlow'
+import { Landing } from './Landing'
 import { Message, SentQuestion } from './Message'
 import { MissingQuestion } from './MissingQuestion'
 import { Reply } from './Reply'
@@ -26,6 +27,7 @@ export function App() {
   const [file, setFile] = useState<{ name: string; sheets: Sheet[] } | null>(null)
 
   const empty = !data.uploads.length
+  const trial = isTrial(data)
   const known = data.customers.some((c) => c.id === route.id)
   const page: Page = ['musteri', 'mesaj', 'cevap'].includes(route.page) && !known ? 'bugun' : route.page
 
@@ -40,20 +42,12 @@ export function App() {
       <p className="brand">Arly Pilot</p>
       {store.saveError && <p className="note bad" role="alert"><b>Kaydedilemedi.</b> Tarayıcı bu cihaza yazmaya izin vermiyor ya da yer kalmadı. Sayfayı kapatırsanız son değişiklikler kaybolur.</p>}
       {store.loadError && <p className="note bad" role="alert"><b>Önceki kayıt okunamadı.</b> Silinmedi, bu cihazda ayrı bir yerde duruyor.</p>}
-      {data.sample && <p className="sample"><span>Örnek veri, firmalar uydurma</span> <button className="link" onClick={() => { store.closeSample(); go('bugun') }}>Örneği kapat</button></p>}
+      {trial && <p className="sample"><span>{data.sample ? 'Örnek veri' : 'Deneme dosyası'}, firmalar uydurma</span> <button className="link" onClick={() => { store.closeSample(); go('bugun') }}>Örneği kapat</button></p>}
 
       {store.undo && <p className="note ok undo" role="status"><span>{store.undo.text}</span> <button className="link" onClick={store.undoLast}>Geri al</button> <button className="link" onClick={store.closeUndo}>Kapat</button></p>}
 
       {landing ? (
-        <>
-          <h1>Açık fatura listenizi yükleyin</h1>
-          <p className="lead">Excel ya da CSV olabilir. Müşteri adı, vade ve kalan tutar yeterli.</p>
-          {upload}
-          <p className="small">Dosya bu cihazda okunur ve burada kalır.</p>
-          <button className="second" onClick={() => { store.loadSample(); go('bugun') }}>Önce örnek bir günü göster</button>
-          <button className="link" onClick={() => go('ayarlar')}>Yedekten geri yükle</button>
-          <Samples onFile={(f) => { setFile(f); go('dosya') }} />
-        </>
+        <Landing upload={upload} onSample={() => { store.loadSample(); go('bugun') }} />
       ) : page === 'musteriler' ? <Customers data={data} />
         : page === 'musteri' ? <Customer key={route.id} data={data} id={route.id} today={today} />
         : page === 'mesaj' ? <Message key={route.id} data={data} id={route.id} today={today} />
@@ -63,11 +57,11 @@ export function App() {
           <>
             <h1>Liste yükle</h1>
             <p className="lead">Son liste: {data.uploads[data.uploads.length - 1].fileName}, {formatDateTR(data.uploads[data.uploads.length - 1].at)}</p>
-            {data.sample && <p className="note">Kendi listenizi onaylayınca örnek veri silinir.</p>}
+            {trial && <p className="note">Kendi listenizi onaylayınca örnek veri silinir.</p>}
             {upload}
             <p className="small">Yeni listede olmayan fatura silinmez, ödenip ödenmediği sorulur. Notlar ve sözler kalır.</p>
             {missing.length > 0 && <MissingQuestion ids={missing.map((i) => i.id)} />}
-            <Samples onFile={(f) => { setFile(f); go('dosya') }} />
+            {trial && <Samples onFile={(f) => { setFile(f); go('dosya') }} />}
           </>
         ) : (
           <>
@@ -108,7 +102,7 @@ function Upload({ first, onFile }: { first: boolean; onFile: OnFile }) {
   const { open, error } = useOpen(onFile)
   return (
     <>
-      <button className="main" onClick={() => input.current?.click()}>{first ? 'Dosya seç' : 'Yeni liste seç'}</button>
+      <button className="main" onClick={() => input.current?.click()}>{first ? 'Kendi listeni yükle' : 'Yeni liste seç'}</button>
       <input ref={input} type="file" hidden aria-label="Fatura listesi dosyası" onChange={(e) => {
         const f = e.target.files?.[0]
         e.target.value = ''

@@ -65,3 +65,16 @@ it('başka sekmede yapılan kayıt bu sekmeye geçer, üstüne yazılmaz', async
   useStore.getState().addNote('ornek-1', 'not')
   expect(JSON.parse(mem.get('arly-pilot')!).state.settings.businessName).toBe('Öteki sekme')
 })
+
+it('deneme dosyası gerçek listeyle karışmaz, gerçek liste sonraki gerçek listeyle birleşir', async () => {
+  const { baseData } = await import('../store')
+  const with_ = (fileName: string) => ({ ...real(), customers: [{ id: 'c', name: 'A', aliases: [], codes: [], phone: '', email: '', notes: [] }], uploads: [{ id: 'u', at: today, fileName, invoiceCount: 1 }] })
+  expect(baseData(with_('01-basliksiz.csv'), 'alacaklar.xlsx').customers).toEqual([])
+  expect(baseData(with_('01-basliksiz.csv'), '11-yeni-liste.csv').customers.length).toBe(1)
+  expect(baseData(with_('alacaklar.xlsx'), 'alacaklar-2.xlsx').customers.length).toBe(1)
+})
+
+it('açılış sayfası kullanıcı sayısı, yorum ya da başarı oranı uydurmaz', async () => {
+  const text = (await import('../../ui/Landing.tsx?raw')).default
+  expect(text).not.toMatch(/%\s?\d|\d+\s?\+|kullanan|müşterimiz|yorum|güvenen|yapay zek|garanti/i)
+})
