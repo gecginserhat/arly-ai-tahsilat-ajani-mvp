@@ -16,7 +16,7 @@ export function paidSincePromise(p: PaymentPromise, invoices: Invoice[], asOf: I
     if (!p.invoiceIds.includes(inv.id)) continue
     for (const pay of inv.payments) if (pay.date >= created && pay.date <= asOf) sum += pay.amount
   }
-  return round2(sum)
+  return round2(Math.max(0, sum - (p.paidBefore ?? 0)))
 }
 
 /**

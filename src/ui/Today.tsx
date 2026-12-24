@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { buildCallList } from '../engine/callList'
+import { buildCallList, buildWaiting, type Waiting } from '../engine/callList'
 import { openAmount } from '../engine/invoices'
 import { formatDayMonthTR } from '../engine/text'
 import type { PilotData } from '../pilot/model'
-import { CURRENCIES, money } from './format'
+import { CURRENCIES, dayName, money } from './format'
 import { go } from './route'
 
 const LIMIT = 10
+const waitText = (w: Waiting, today: string) => w.why === 'itiraz' ? 'İtirazı sonuçlanmadı' : w.why === 'mesaj' ? 'Bugün mesaj gönderdiniz' : w.date === today ? 'Bugün ödeyeceğini söyledi' : `${dayName(w.date!)} için söz verdi`
 
 /** Bugün: kim, ne kadar, neden. Aynı anda tek müşteri açıktır; düğmeler onun altında durur. */
 export function Today({ data, today }: { data: PilotData; today: string }) {
   const list = useMemo(() => buildCallList({ ...data, today }), [data, today])
+  const waiting = useMemo(() => buildWaiting({ ...data, today }), [data, today])
   const [picked, setPicked] = useState<string | null>(null)
   const shown = list.slice(0, LIMIT)
   const active = shown.find((c) => c.customerId === picked) ?? shown[0]
@@ -51,6 +53,7 @@ export function Today({ data, today }: { data: PilotData; today: string }) {
                   {open && (
                     <div className="act">
                       <button className="go" onClick={() => go(`mesaj-${c.customerId}`)}>WhatsApp mesajını hazırla</button>
+                      <button className="reply" onClick={() => go(`cevap-${c.customerId}`)}>Cevabını işaretle</button>
                       <button className="more" onClick={() => go(`musteri-${c.customerId}`)}>Faturaları ve notları gör</button>
                     </div>
                   )}
@@ -60,6 +63,13 @@ export function Today({ data, today }: { data: PilotData; today: string }) {
           </ol>
           {list.length > LIMIT && <p className="small end">Vadesi geçmiş {list.length - LIMIT} müşteri daha var. Buradakiler en öncelikli {LIMIT} müşteri.</p>}
         </>
+      )}
+      {waiting.length > 0 && (
+        <details className="waiting"><summary>Bekletilen {waiting.length} müşteri</summary>
+          <ul className="rows">
+            {waiting.map((w) => <li key={w.customerId}><button className="row" onClick={() => go(`${w.why === 'mesaj' ? 'cevap' : 'musteri'}-${w.customerId}`)}><span><b>{name(w.customerId)}</b><small>{waitText(w, today)}</small></span><small>{w.why === 'mesaj' ? 'Cevap geldi' : 'Aç'}</small></button></li>)}
+          </ul>
+        </details>
       )}
     </>
   )

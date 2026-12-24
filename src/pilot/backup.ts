@@ -40,8 +40,8 @@ export function parseBackup(text: string): Backup {
   const ids = new Set(customers.map((c) => c.id))
   const own = (o: Obj) => ids.has(o.customerId)
   every('invoices', (i) => own(i) && str(i, 'id', 'no', 'issueDate') && day(i.dueDate) && amount(i.amount) && oneOf(i.currency, 'TRY', 'USD', 'EUR', 'GBP') && Array.isArray(i.payments) && i.payments.every((p) => isObj(p) && str(p, 'id') && day(p.date) && amount(p.amount)))
-  every('promises', (p) => own(p) && str(p, 'id') && strings(p.invoiceIds) && day(p.promisedDate) && day(p.createdAt) && amount(p.amount) && oneOf(p.status, 'bekliyor', 'tutuldu', 'bozuldu'))
-  every('disputes', (x) => own(x) && str(x, 'id', 'invoiceId', 'description') && day(x.openedAt) && oneOf(x.status, 'acik', 'inceleniyor', 'cozuldu'))
+  every('promises', (p) => own(p) && str(p, 'id') && strings(p.invoiceIds) && day(p.promisedDate) && day(p.createdAt) && amount(p.amount) && (p.paidBefore === undefined || amount(p.paidBefore)) && oneOf(p.status, 'bekliyor', 'tutuldu', 'bozuldu'))
+  every('disputes', (x) => own(x) && str(x, 'id', 'invoiceId', 'description') && oneOf(x.reason, 'fiyat', 'eksik_teslimat', 'kalite', 'fatura_hatasi', 'diger') && day(x.openedAt) && oneOf(x.status, 'acik', 'inceleniyor', 'cozuldu'))
   every('messages', (m) => own(m) && str(m, 'id', 'body') && day(m.at) && strings(m.invoiceIds) && oneOf(m.direction, 'giden', 'gelen') && oneOf(m.channel, ...CHANNELS))
   every('uploads', (u) => str(u, 'id', 'fileName') && day(u.at) && amount(u.invoiceCount))
   const s = d.settings

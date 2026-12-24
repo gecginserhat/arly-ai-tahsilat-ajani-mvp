@@ -4,10 +4,6 @@ import { parseDate, TR_MONTHS } from './dates'
 
 const tl = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export function formatTLPlain(n: number): string {
-  return `${tl.format(n)} TL`
-}
-
 /** 1.250,00 TL · 300,00 USD */
 export function formatMoneyPlain(n: number, currency = 'TRY'): string {
   return `${tl.format(n)} ${currency === 'TRY' ? 'TL' : currency}`

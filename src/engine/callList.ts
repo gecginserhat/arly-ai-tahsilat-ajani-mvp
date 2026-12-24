@@ -92,3 +92,30 @@ export function buildCallList(input: CallListInput): CallCandidate[] {
     .sort((a, b) => b.priority - a.priority || b.tl - a.tl || b.maxOverdueDays - a.maxOverdueDays)
     .map(({ tl: _, ...c }) => c)
 }
+
+export interface Waiting {
+  customerId: string
+  why: 'soz' | 'itiraz' | 'mesaj'
+  /** Söz günü */
+  date?: ISODate
+}
+
+/** Vadesi geçmiş borcu olduğu hâlde bugün listelenmeyenler ve sebebi. Bekletilen müşteri unutulmasın diye gösterilir. */
+export function buildWaiting(input: CallListInput): Waiting[] {
+  const { today } = input
+  const listed = new Set(buildCallList(input).map((c) => c.customerId))
+  const promisesOf = group(input.promises), disputesOf = group(input.disputes)
+  const late = new Set(input.invoices.filter((i) => i.dueDate < today && openAmount(i) > 0).map((i) => i.customerId))
+  const order = { itiraz: 0, soz: 1, mesaj: 2 }
+  return input.customers
+    .filter(({ id }) => late.has(id) && !listed.has(id))
+    .map(({ id }): Waiting => {
+      const disputes = disputesOf(id).filter((d) => d.status !== 'cozuldu')
+      const free = input.invoices.some((i) => i.customerId === id && i.dueDate < today && openAmount(i) > 0 && !disputes.some((d) => !d.invoiceId || d.invoiceId === i.id))
+      if (!free) return { customerId: id, why: 'itiraz' }
+      const last = [...promisesOf(id)].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0]
+      if (last && evaluatePromise(last, input.invoices, today) === 'bekliyor') return { customerId: id, why: 'soz', date: last.promisedDate }
+      return { customerId: id, why: 'mesaj' }
+    })
+    .sort((a, b) => order[a.why] - order[b.why] || (a.date ?? '').localeCompare(b.date ?? ''))
+}

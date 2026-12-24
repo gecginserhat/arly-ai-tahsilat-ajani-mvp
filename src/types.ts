@@ -42,13 +42,15 @@ export interface PaymentPromise {
   createdAt: ISODateTime
   source: ContactChannel
   status: PromiseStatus
+  /** Söz verilmeden önce aynı gün gelmiş ödeme; söze sayılmaz */
+  paidBefore?: number
   note?: string
   createdBy: string
   /** Bozulunca açılan takip görevi */
   followUpTaskId?: string
 }
 
-export type DisputeReason = 'fiyat' | 'eksik_teslimat' | 'kalite' | 'fatura_hatasi'
+export type DisputeReason = 'fiyat' | 'eksik_teslimat' | 'kalite' | 'fatura_hatasi' | 'diger'
 export type DisputeStatus = 'acik' | 'inceleniyor' | 'cozuldu'
 
 export interface Dispute {
@@ -77,26 +79,21 @@ export interface Message {
   authorId?: string
 }
 
-export type ReplyLabel = 'odeme_sozu' | 'itiraz' | 'kismi_odeme' | 'bilgi_istegi' | 'belirsiz'
-
-export interface ReplyExtraction {
-  date?: ISODate
-  dateText?: string
-  amount?: number
-  amountText?: string
-  fraction?: number
-  fractionText?: string
-  disputeReason?: DisputeReason
-}
+export type ReplyLabel = 'odeme_sozu' | 'kismi_odeme' | 'itiraz' | 'odendi' | 'belirsiz'
 
 export interface ReplyClassification {
   label: ReplyLabel
-  confidence: number
-  extracted: ReplyExtraction
-  /** Metinde yakalanan anahtar ifadeler (vurgulamak için) */
-  keywords: string[]
-  suggestedAction: string
-  engine: 'kural'
+  extracted: {
+    date?: ISODate
+    /** Tarihin ve tutarın okunduğu kelimeler; kullanıcıya dayanak olarak gösterilir */
+    dateText?: string
+    amount?: number
+    amountText?: string
+    currency?: 'TRY' | 'USD' | 'EUR' | 'GBP'
+    disputeReason?: DisputeReason
+  }
+  /** Kullanıcının bilmesi gereken ek durumlar */
+  notes: string[]
 }
 
 export type CallOutcome = 'soz_verdi' | 'ulasilamadi' | 'itiraz' | 'tekrar_ara' | 'odedi'

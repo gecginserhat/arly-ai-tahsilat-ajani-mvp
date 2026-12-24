@@ -66,3 +66,11 @@ Bugün, Müşteri, Liste yükle ve Ayarlar ekranları ile mesaj hazırlama tamam
 - Tehdit ve tanıtım ifadesi olan metin dışarı açılmaz. Sıklık, mesai saati ve bekleyen söz yalnız uyarır.
 - Sabit hatta WhatsApp düğmesi kapalıdır; cep numarası istenir.
 - Yedek tek JSON dosyasıdır, geri yüklemeden önce bütün içeriği denetlenir.
+
+## Aşama 3 sonucu
+Cevap işaretleme tamam. 11 ve 12 numaralı sorunlar giderildi.
+- Cevap kelimelere bakılarak okunur: ödeme sözü, kısmi ödeme, itiraz, "ödedim" ya da belirsiz. Kullanıcı onaylamadan kayıt yapılmaz, son kayıt geri alınabilir.
+- Türkçe harfsiz ve gündelik yazım okunur. Olumsuz cümledeki gün söz sayılmaz.
+- Aynı cevapta iki ayrı söz varsa yalnız ilki kaydedilir ve bu ekranda söylenir.
+- Söz günü bitene kadar müşteri listeye girmez, ödeme görünmezse ertesi gün en üste çıkar. İtiraz, çözüldü denene kadar hatırlatmayı durdurur.
+- Bekletilen müşteriler Bugün ekranının altında sebebiyle görünür.

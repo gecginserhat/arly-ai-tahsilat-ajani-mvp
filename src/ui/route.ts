@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 
 /** Ekranlar adres çubuğundaki # ile açılır; telefonun geri tuşu bir önceki ekrana döner */
-export type Page = 'bugun' | 'musteriler' | 'yukle' | 'dosya' | 'ayarlar' | 'musteri' | 'mesaj'
+export type Page = 'bugun' | 'musteriler' | 'yukle' | 'dosya' | 'ayarlar' | 'musteri' | 'mesaj' | 'cevap'
 const PAGES: string[] = ['bugun', 'musteriler', 'yukle', 'dosya', 'ayarlar']
 let moves = 0
 
 const read = (): { page: Page; id: string } => {
   const h = location.hash.slice(1)
-  const m = h.match(/^(musteri|mesaj)-(.+)$/)
+  const m = h.match(/^(musteri|mesaj|cevap)-(.+)$/)
   if (m) return { page: m[1] as Page, id: m[2] }
   return { page: (PAGES.includes(h) ? h : 'bugun') as Page, id: '' }
 }

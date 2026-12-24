@@ -10,6 +10,7 @@ import { Customers } from './Customers'
 import { ImportFlow } from './ImportFlow'
 import { Message, SentQuestion } from './Message'
 import { MissingQuestion } from './MissingQuestion'
+import { Reply } from './Reply'
 import { back, go, useRoute, type Page } from './route'
 import { Settings } from './Settings'
 import { Today } from './Today'
@@ -25,7 +26,7 @@ export function App() {
 
   const empty = !data.uploads.length
   const known = data.customers.some((c) => c.id === route.id)
-  const page: Page = (route.page === 'musteri' || route.page === 'mesaj') && !known ? 'bugun' : route.page
+  const page: Page = ['musteri', 'mesaj', 'cevap'].includes(route.page) && !known ? 'bugun' : route.page
 
   if (page === 'dosya' && file) return <ImportFlow key={file.name} fileName={file.name} sheets={file.sheets} onClose={(done) => { if (done) go('bugun'); else back('yukle') }} />
 
@@ -40,6 +41,8 @@ export function App() {
       {store.loadError && <p className="note bad" role="alert"><b>Önceki kayıt okunamadı.</b> Silinmedi, bu cihazda ayrı bir yerde duruyor.</p>}
       {data.sample && <p className="sample"><span>Örnek veri, firmalar uydurma</span> <button className="link" onClick={() => { store.closeSample(); go('bugun') }}>Örneği kapat</button></p>}
 
+      {store.undo && <p className="note ok undo" role="status"><span>{store.undo.text}</span> <button className="link" onClick={store.undoLast}>Geri al</button> <button className="link" onClick={store.closeUndo}>Kapat</button></p>}
+
       {landing ? (
         <>
           <h1>Açık fatura listenizi yükleyin</h1>
@@ -53,6 +56,7 @@ export function App() {
       ) : page === 'musteriler' ? <Customers data={data} />
         : page === 'musteri' ? <Customer key={route.id} data={data} id={route.id} today={today} />
         : page === 'mesaj' ? <Message key={route.id} data={data} id={route.id} today={today} />
+        : page === 'cevap' ? <Reply key={route.id} data={data} id={route.id} today={today} />
         : page === 'ayarlar' ? <Settings data={data} empty={empty} />
         : page === 'yukle' || page === 'dosya' ? (
           <>

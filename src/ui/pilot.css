@@ -121,3 +121,16 @@ main:has(.sheet) { padding-bottom: 220px; }
 footer.send .small { margin: 6px 0 0; text-align: center; }
 main:has(footer.send) { padding-bottom: 150px; }
 .small .link { min-height: 44px; }
+
+/* Cevap işaretleme */
+.kinds { grid-template-columns: 1fr 1fr; }
+.kinds button { min-height: 52px; }
+.act .reply { margin-top: 10px; min-height: 52px; border: 1.5px solid var(--ground); color: var(--ground); font-weight: 600; }
+.undo { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; }
+.undo span { flex: 1 1 100%; }
+.waiting { margin-top: 32px; }
+.promise { flex-wrap: wrap; }
+.promise .pair { flex: 1 1 100%; margin-top: 2px; }
+.pair.one { grid-template-columns: 1fr; }
+.tries button { display: block; width: 100%; text-align: left; border-top: 1px solid var(--line); border-radius: 0; }
+.kinds button:last-child { grid-column: 1 / -1; }

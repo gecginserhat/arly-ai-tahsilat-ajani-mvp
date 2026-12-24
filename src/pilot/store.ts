@@ -2,7 +2,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { answerMissing, applyList, type ApplyInput, type ApplyReport } from './mergeList'
-import { localStamp } from '../engine/dates'
+import { localStamp, toISODate } from '../engine/dates'
+import { paidSincePromise } from '../engine/promises'
+import { formatDayMonthTR } from '../engine/text'
+import { applyPayment, applyReply, type ReplyRecord } from './reply'
 import { sampleDay } from '../samples/day'
 import { now } from './clock'
 import { emptyData, makeId, type PendingMessage, type PilotData, type PilotSettings } from './model'
@@ -29,6 +32,16 @@ interface PilotStore extends PilotData {
   openMessage: (m: Omit<PendingMessage, 'at'>) => void
   /** Kullanıcının "Gönderdiniz mi?" cevabı */
   answerPending: (sent: boolean) => void
+  /** Kullanıcının onayladığı cevap */
+  saveReply: (id: string, reply: { body: string; received: string }, record: ReplyRecord) => void
+  /** Söz verilen ödeme geldi */
+  promisePaid: (promiseId: string) => void
+  removePromise: (promiseId: string) => void
+  resolveDispute: (disputeId: string) => void
+  /** Son kaydın öncesi; yalnız açık sayfada tutulur */
+  undo: (Pick<PilotData, 'invoices' | 'promises' | 'disputes' | 'messages'> & { text: string }) | null
+  undoLast: () => void
+  closeUndo: () => void
   clear: () => void
 }
 
@@ -46,19 +59,27 @@ const setSaveError = (saveError: boolean) => {
 
 export const useStore = create<PilotStore>()(
   persist(
-    (set, get) => ({
+    (set, get) => {
+    /** Kaydı yazar ve geri alınabilsin diye öncesini saklar */
+    const record = (text: string, next: Partial<PilotData>) => {
+      const { invoices, promises, disputes, messages } = get()
+      set({ ...next, undo: { invoices, promises, disputes, messages, text } })
+    }
+    const nameOf = (id: string) => get().customers.find((c) => c.id === id)?.name ?? ''
+    return {
       ...emptyData(),
+      undo: null,
       saveError: false,
       loadError: false,
       apply: (input) => {
         const { data, report } = applyList(baseData(get()), { ...input, now: now() })
-        set(data)
+        set({ ...data, undo: null })
         return report
       },
-      answerMissing: (ids, paid) => set(answerMissing(pickData(get()), ids, paid, now())),
-      loadSample: () => set({ ...sampleDay(now()), settings: get().settings }),
-      closeSample: () => set({ ...emptyData(), settings: get().settings }),
-      restore: (data) => set({ ...pickData(data), loadError: false }),
+      answerMissing: (ids, paid) => set({ ...answerMissing(pickData(get()), ids, paid, now()), undo: null }),
+      loadSample: () => set({ undo: null, ...sampleDay(now()), settings: get().settings }),
+      closeSample: () => set({ undo: null, ...emptyData(), settings: get().settings }),
+      restore: (data) => set({ ...pickData(data), undo: null, loadError: false }),
       setSettings: (s) => set({ settings: { ...get().settings, ...s } }),
       setContact: (id, c) => set({ customers: get().customers.map((x) => (x.id === id ? { ...x, ...c } : x)) }),
       addNote: (id, text) => set({ customers: get().customers.map((x) => (x.id === id ? { ...x, notes: [{ id: makeId(), at: localStamp(now()), text }, ...x.notes] } : x)) }),
@@ -67,15 +88,41 @@ export const useStore = create<PilotStore>()(
       answerPending: (sent) => {
         const { pending, messages } = get()
         if (!pending) return
-        set({ pending: null, messages: sent ? [...messages, { ...pending, id: makeId(), direction: 'giden' }] : messages })
+        set({ undo: null, pending: null, messages: sent ? [...messages, { ...pending, id: makeId(), direction: 'giden' }] : messages })
       },
+      saveReply: (id, reply, r) => {
+        const what = { soz: r.kind === 'soz' ? `${formatDayMonthTR(r.date)} sözü` : '', itiraz: 'itiraz', odendi: 'ödeme', belirsiz: 'cevap' }[r.kind]
+        record(`${nameOf(id)}: ${what} kaydedildi.`, applyReply(pickData(get()), id, reply, r, now()))
+      },
+      promisePaid: (promiseId) => {
+        const { promises, invoices } = get()
+        const p = promises.find((x) => x.id === promiseId)!
+        const today = toISODate(now())
+        record(`${nameOf(p.customerId)}: ödeme kaydedildi.`, { invoices: applyPayment(invoices, p.invoiceIds, p.amount - paidSincePromise(p, invoices, today), today) })
+      },
+      removePromise: (promiseId) => {
+        const p = get().promises.find((x) => x.id === promiseId)!
+        record(`${nameOf(p.customerId)}: söz kaldırıldı.`, { promises: get().promises.filter((x) => x.id !== promiseId) })
+      },
+      resolveDispute: (disputeId) => {
+        const d = get().disputes.find((x) => x.id === disputeId)!
+        record(`${nameOf(d.customerId)}: itiraz kapandı.`, { disputes: get().disputes.map((x) => (x.id === disputeId ? { ...x, status: 'cozuldu', resolvedAt: toISODate(now()) } : x)) })
+      },
+      undoLast: () => {
+        const { undo } = get()
+        if (!undo) return
+        const { text: _, ...before } = undo
+        set({ ...before, undo: null })
+      },
+      closeUndo: () => set({ undo: null }),
       clear: () => {
         try {
           localStorage.removeItem(`${STORAGE_KEY}-okunamayan`)
         } catch { /* depolama kapalı */ }
-        set({ ...emptyData(), loadError: false })
+        set({ ...emptyData(), undo: null, loadError: false })
       },
-    }),
+    }
+    },
     {
       name: STORAGE_KEY,
       version: 1,
