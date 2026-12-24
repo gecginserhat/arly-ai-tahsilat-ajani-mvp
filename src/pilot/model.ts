@@ -41,3 +41,6 @@ export interface PilotData {
 }
 
 export const emptyData = (): PilotData => ({ customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [] })
+
+/** crypto.randomUUID yalnız https'te vardır; bu her yerde çalışır */
+export const makeId = (): string => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')

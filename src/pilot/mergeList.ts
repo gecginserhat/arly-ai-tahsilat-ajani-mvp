@@ -6,7 +6,7 @@ import type { Currency, ImportRow } from '../engine/importer'
 import { openAmount, round2 } from '../engine/invoices'
 import { nameSimilarity, normalizeTR } from '../engine/text'
 import { toISODate } from '../engine/dates'
-import type { PilotCustomer, PilotData, PilotInvoice } from './model'
+import { makeId, type PilotCustomer, type PilotData, type PilotInvoice } from './model'
 
 /** Yalnız harf büyüklüğü, noktalama, Türkçe harf ve kısaltma farkını giderir: "ABC San. ve Tic. A.Ş." = "abc sanayi ticaret as" */
 export function nameKey(name: string): string {
@@ -223,7 +223,7 @@ export function setRemaining(inv: PilotInvoice, target: number, date: string, ne
 
 /** Listeyi uygular ve yeni veriyi döner; verilen veri değişmez */
 export function applyList(data: PilotData, input: ApplyInput): { data: PilotData; report: ApplyReport } {
-  const newId = input.newId ?? (() => crypto.randomUUID())
+  const newId = input.newId ?? makeId
   const day = toISODate(input.now)
   const m = matchCustomers(data, input.accepted)
   const sets = connect(m, input.answers)
@@ -352,7 +352,7 @@ export function applyList(data: PilotData, input: ApplyInput): { data: PilotData
 }
 
 /** "Ödendi mi?" cevabı: evet → kalan kadar ödeme yazılır; hayır → fatura açık kalır */
-export function answerMissing(data: PilotData, ids: string[], paid: boolean, now: Date, newId = () => crypto.randomUUID() as string): PilotData {
+export function answerMissing(data: PilotData, ids: string[], paid: boolean, now: Date, newId = makeId): PilotData {
   const set = new Set(ids)
   return {
     ...data,
