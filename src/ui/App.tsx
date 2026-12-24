@@ -5,6 +5,7 @@ import { today as readToday } from '../pilot/clock'
 import { FileError, readFile, type Sheet } from '../pilot/readFile'
 import { pickData, useStore } from '../pilot/store'
 import { loadSample, SAMPLES } from '../samples'
+import { BackupReminder } from './Backup'
 import { Customer } from './Customer'
 import { Customers } from './Customers'
 import { ImportFlow } from './ImportFlow'
@@ -57,7 +58,7 @@ export function App() {
         : page === 'musteri' ? <Customer key={route.id} data={data} id={route.id} today={today} />
         : page === 'mesaj' ? <Message key={route.id} data={data} id={route.id} today={today} />
         : page === 'cevap' ? <Reply key={route.id} data={data} id={route.id} today={today} />
-        : page === 'ayarlar' ? <Settings data={data} empty={empty} />
+        : page === 'ayarlar' ? <Settings data={data} empty={empty} today={today} />
         : page === 'yukle' || page === 'dosya' ? (
           <>
             <h1>Liste yükle</h1>
@@ -71,6 +72,7 @@ export function App() {
         ) : (
           <>
             {missing.length > 0 && <p className="note">{missing.length} fatura son listede yok. <button className="link" onClick={() => go('yukle')}>Ödendi mi, cevaplayın</button></p>}
+            <BackupReminder data={data} today={today} />
             <Today data={data} today={today} />
           </>
         )}

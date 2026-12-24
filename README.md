@@ -12,6 +12,7 @@ Bu dal `main`'e birleştirilmez. Plan ve kararlar: `docs/pilot-plan.md`.
 npm ci
 npm test
 npm run build
+node scripts/guven-testi.mjs   # Playwright kuruluysa: dışarı bağlantı ve yedek denemesi
 ```
 
 Gerçek bir işletmenin dosyası bu depoya konmaz.

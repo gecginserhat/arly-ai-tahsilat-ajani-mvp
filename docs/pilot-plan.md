@@ -74,3 +74,12 @@ Cevap işaretleme tamam. 11 ve 12 numaralı sorunlar giderildi.
 - Aynı cevapta iki ayrı söz varsa yalnız ilki kaydedilir ve bu ekranda söylenir.
 - Söz günü bitene kadar müşteri listeye girmez, ödeme görünmezse ertesi gün en üste çıkar. İtiraz, çözüldü denene kadar hatırlatmayı durdurur.
 - Bekletilen müşteriler Bugün ekranının altında sebebiyle görünür.
+
+## Aşama 4 sonucu
+- Güvenlik politikası `index.html` içinde: sayfa yalnız kendi dosyalarını yükler, hiçbir adrese bağlanamaz. `netlify.toml` aynı kuralı sunucu başlığı olarak da verir.
+- `scripts/guven-testi.mjs` 12 ayrı yolla dışarı istek dener. Kural kaldırılınca 12'si de ulaşır, kural varken hiçbiri ulaşmaz.
+- Politika, kullanıcının kendi açtığı WhatsApp ve e-posta bağlantısını kapatmaz; oradaki metin o uygulamaya geçer.
+- Yedek ilk listeden sonra ve 7 günde bir hatırlatılır. Kullanıcı "indi" demeden alınmış sayılmaz.
+- Yedek ayrı bir tarayıcı profilinde geri yüklenerek denendi, veri birebir aynı çıktı.
+- İki sekme açıkken eski sekmenin yeni kaydın üstüne yazması engellendi.
+- Harici yapay zekâ çağrısı ve anahtar ekranı zaten taşınmamıştı; kaynakta olmadığını test denetler.

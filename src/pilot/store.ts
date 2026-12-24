@@ -24,6 +24,9 @@ interface PilotStore extends PilotData {
   closeSample: () => void
   /** Yedekteki veriyle değiştirir */
   restore: (data: PilotData) => void
+  /** Kullanıcı dosyanın indiğini onayladı */
+  markBackup: (at: Date) => void
+  remindLater: () => void
   setSettings: (s: Partial<PilotSettings>) => void
   setContact: (id: string, c: { phone?: string; email?: string }) => void
   addNote: (id: string, text: string) => void
@@ -45,7 +48,7 @@ interface PilotStore extends PilotData {
   clear: () => void
 }
 
-export const pickData = ({ settings, pending, customers, invoices, promises, disputes, messages, uploads, sample }: PilotData): PilotData => ({ settings, pending, customers, invoices, promises, disputes, messages, uploads, sample })
+export const pickData = ({ backup, settings, pending, customers, invoices, promises, disputes, messages, uploads, sample }: PilotData): PilotData => ({ backup, settings, pending, customers, invoices, promises, disputes, messages, uploads, sample })
 
 /** Yeni listenin ekleneceği veri: örnek veri gerçek listeyle karışmaz */
 export const baseData = (s: PilotData): PilotData => (s.sample ? { ...emptyData(), settings: s.settings } : pickData(s))
@@ -74,12 +77,16 @@ export const useStore = create<PilotStore>()(
       apply: (input) => {
         const { data, report } = applyList(baseData(get()), { ...input, now: now() })
         set({ ...data, undo: null })
+        // Yer azalınca tarayıcının bu kaydı kendiliğinden silmemesini iste; reddedilirse yedek hatırlatması kalır
+        void globalThis.navigator?.storage?.persist?.().catch(() => false)
         return report
       },
       answerMissing: (ids, paid) => set({ ...answerMissing(pickData(get()), ids, paid, now()), undo: null }),
       loadSample: () => set({ undo: null, ...sampleDay(now()), settings: get().settings }),
       closeSample: () => set({ undo: null, ...emptyData(), settings: get().settings }),
       restore: (data) => set({ ...pickData(data), undo: null, loadError: false }),
+      markBackup: (at) => set({ backup: { at: localStamp(at), later: '' } }),
+      remindLater: () => set({ backup: { ...get().backup, later: toISODate(now()) } }),
       setSettings: (s) => set({ settings: { ...get().settings, ...s } }),
       setContact: (id, c) => set({ customers: get().customers.map((x) => (x.id === id ? { ...x, ...c } : x)) }),
       addNote: (id, text) => set({ customers: get().customers.map((x) => (x.id === id ? { ...x, notes: [{ id: makeId(), at: localStamp(now()), text }, ...x.notes] } : x)) }),
@@ -155,3 +162,11 @@ export const useStore = create<PilotStore>()(
     },
   ),
 )
+
+/** Uygulama iki sekmede açıksa eski sekme yeni kaydın üstüne yazmasın */
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key !== STORAGE_KEY || !e.newValue) return
+  // Önce yeni kayıt okunur; önce yazılsaydı eski hâl onun üstüne giderdi
+  void useStore.persist.rehydrate()
+  if (useStore.getState().undo) useStore.setState({ undo: null })
+})

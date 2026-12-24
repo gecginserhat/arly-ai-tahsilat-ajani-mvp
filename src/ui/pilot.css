@@ -134,3 +134,7 @@ main:has(footer.send) { padding-bottom: 150px; }
 .pair.one { grid-template-columns: 1fr; }
 .tries button { display: block; width: 100%; text-align: left; border-top: 1px solid var(--line); border-radius: 0; }
 .kinds button:last-child { grid-column: 1 / -1; }
+
+.remind { margin: 0 0 28px; }
+.remind p { margin-bottom: 14px; }
+.remind .note { background: #fff; }

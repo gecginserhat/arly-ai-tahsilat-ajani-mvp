@@ -46,7 +46,16 @@ export interface PendingMessage {
   at: ISODateTime
 }
 
+/** Yedek hatırlatması için; yedek dosyasına yazılmaz */
+export interface BackupState {
+  /** Kullanıcının indiğini onayladığı son yedek; yoksa boş */
+  at: ISODateTime
+  /** "Yarın hatırlat" dendiği gün; yoksa boş */
+  later: ISODate
+}
+
 export interface PilotData {
+  backup: BackupState
   settings: PilotSettings
   pending: PendingMessage | null
   customers: PilotCustomer[]
@@ -59,7 +68,7 @@ export interface PilotData {
   sample?: boolean
 }
 
-export const emptyData = (): PilotData => ({ settings: { businessName: '', signature: '', tone: 'nazik' }, pending: null, customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [], sample: false })
+export const emptyData = (): PilotData => ({ settings: { businessName: '', signature: '', tone: 'nazik' }, pending: null, backup: { at: '', later: '' }, customers: [], invoices: [], promises: [], disputes: [], messages: [], uploads: [], sample: false })
 
 /** crypto.randomUUID yalnız https'te vardır; bu her yerde çalışır */
 export const makeId = (): string => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('')

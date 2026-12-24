@@ -2,11 +2,11 @@ import { useRef, useState } from 'react'
 import { openAmount } from '../engine/invoices'
 import { TONE_LABEL } from '../engine/templates'
 import { formatDateTR } from '../engine/text'
-import { backupName, backupText, BackupError, parseBackup, type Backup } from '../pilot/backup'
-import { now } from '../pilot/clock'
+import { BackupError, parseBackup, type Backup } from '../pilot/backup'
 import type { PilotData } from '../pilot/model'
 import { useStore } from '../pilot/store'
 import type { Tone } from '../types'
+import { lastBackup, TakeBackup } from './Backup'
 import { go } from './route'
 
 const TONE_HINT: Record<Tone, string> = {
@@ -15,19 +15,9 @@ const TONE_HINT: Record<Tone, string> = {
   resmi: '“Sayın yetkili” diye başlar, resmi yazı dili kullanır.',
 }
 
-function download(name: string, text: string) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-}
-
 const count = (d: PilotData) => `${d.customers.length} müşteri, ${d.invoices.filter((i) => openAmount(i) > 0).length} açık fatura`
 
-export function Settings({ data, empty }: { data: PilotData; empty: boolean }) {
+export function Settings({ data, empty, today }: { data: PilotData; empty: boolean; today: string }) {
   const { setSettings, restore, clear } = useStore()
   const file = useRef<HTMLInputElement>(null)
   const [found, setFound] = useState<Backup | null>(null)
@@ -59,7 +49,8 @@ export function Settings({ data, empty }: { data: PilotData; empty: boolean }) {
 
       <h2>Yedek</h2>
       <p>Bilgileriniz yalnız bu cihazda. Telefon değişirse ya da tarayıcı verisi silinirse yedekten geri yüklersiniz.</p>
-      <button className="main" disabled={empty} onClick={() => { download(backupName(now()), backupText(data, now())); setMessage('Yedek dosyası hazırlandı. İndirilenler klasöründe olduğunu kontrol edin. İçinde müşteri bilgileri var, güvenli bir yerde saklayın.') }}>Yedek al</button>
+      <p className="small">{!empty && !data.sample && `${lastBackup(data.backup.at, today)} `}Dosyanın içinde müşteri bilgileri var. Telefon kaybolursa diye bir kopyasını bulut klasörünüze ya da kendi e-postanıza da koyun.</p>
+      <TakeBackup data={data} disabled={empty} />
       <button className="second" onClick={() => file.current?.click()}>Yedeği geri yükle</button>
       <input ref={file} type="file" hidden accept=".json,application/json" aria-label="Yedek dosyası" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(f) }} />
       {message && <p className="note" role="status">{message}</p>}
@@ -71,6 +62,10 @@ export function Settings({ data, empty }: { data: PilotData; empty: boolean }) {
           <div className="pair"><button onClick={() => { restore(found.data); setFound(null); setMessage('Yedek geri yüklendi.') }}>Geri yükle</button><button onClick={() => setFound(null)}>Vazgeç</button></div>
         </div>
       )}
+
+      <h2>Verileriniz nerede?</h2>
+      <p>Listeniz, notlarınız ve kayıtlarınız yalnız bu cihazdaki tarayıcıda durur. Sayfa hiçbir yere bağlanıp veri gönderemez, sizi izleyen bir kod da yok.</p>
+      <p>WhatsApp'ta ya da e-postada açtığınız mesaj o uygulamaya geçer. Bunu yalnız siz düğmeye basınca yapar.</p>
 
       <h2>Her şeyi sil</h2>
       <p>Müşteriler, faturalar, notlar, mesaj kayıtları ve ayarlar bu cihazdan silinir.</p>

@@ -58,7 +58,7 @@ describe('cevap → kayıt', () => {
   })
   it('yeni kayıtlar yedekten birebir döner', () => {
     const s = save({ kind: 'itiraz', invoiceId: '', reason: 'diger' }, 'x', save(soz(100)))
-    expect(parseBackup(backupText(s, now)).data).toEqual(s)
+    expect(parseBackup(backupText(s, now)).data).toEqual({ ...s, backup: { at: '2026-12-24T15:00:00', later: '' } })
   })
 })
 

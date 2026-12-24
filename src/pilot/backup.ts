@@ -1,5 +1,6 @@
 /** Yedek: bütün veri tek JSON dosyasında. Geri yüklemeden önce içeriği baştan sona denetlenir. */
-import { localStamp } from '../engine/dates'
+import { diffDays, localStamp } from '../engine/dates'
+import type { ISODate } from '../types'
 import { emptyData, type PilotData } from './model'
 
 export class BackupError extends Error {}
@@ -9,7 +10,12 @@ export interface Backup {
   data: PilotData
 }
 
-export const backupText = (data: PilotData, now: Date) => JSON.stringify({ app: 'arly-pilot', version: 1, savedAt: localStamp(now), data })
+export const backupText = ({ backup: _, ...data }: PilotData, now: Date) => JSON.stringify({ app: 'arly-pilot', version: 1, savedAt: localStamp(now), data })
+
+/** İlk listeden sonra ve son yedeğin üstünden 7 gün geçince. Örnek veri için hatırlatılmaz. */
+export const backupDue = ({ uploads, sample, backup }: PilotData, today: ISODate): boolean =>
+  uploads.length > 0 && !sample && backup.later !== today && (!backup.at || diffDays(backup.at, today) >= 7)
+
 export const backupName = (now: Date) => `arly-yedek-${localStamp(now).slice(0, 16).replace('T', '-').replace(':', '')}.json`
 
 type Obj = Record<string, unknown>
@@ -19,6 +25,7 @@ const strings = (x: unknown) => Array.isArray(x) && x.every((v) => typeof v === 
 const amount = (x: unknown) => typeof x === 'number' && Number.isFinite(x)
 const day = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}/.test(x)
 const oneOf = (x: unknown, ...v: unknown[]) => v.includes(x)
+const NAMES: Record<string, string> = { customers: 'müşteriler', invoices: 'faturalar', promises: 'sözler', disputes: 'itirazlar', messages: 'mesajlar', uploads: 'yüklenen listeler' }
 const CHANNELS = ['whatsapp', 'email', 'sms', 'phone', 'diger']
 
 export function parseBackup(text: string): Backup {
@@ -33,7 +40,7 @@ export function parseBackup(text: string): Backup {
   const d = raw.data
   const every = (key: string, test: (o: Obj) => boolean) => {
     const list = d[key]
-    if (!Array.isArray(list) || !list.every((x) => isObj(x) && test(x))) throw new BackupError(`Yedek bozuk: ${key} bölümü okunamadı. Hiçbir şey değiştirilmedi.`)
+    if (!Array.isArray(list) || !list.every((x) => isObj(x) && test(x))) throw new BackupError(`Yedek bozuk: ${NAMES[key]} bölümü okunamadı. Hiçbir şey değiştirilmedi.`)
     return list as Obj[]
   }
   const customers = every('customers', (c) => str(c, 'id', 'name', 'phone', 'email') && strings(c.aliases) && strings(c.codes) && Array.isArray(c.notes) && c.notes.every((n) => isObj(n) && str(n, 'id', 'at', 'text')))
@@ -48,5 +55,7 @@ export function parseBackup(text: string): Backup {
   if (!isObj(s) || !str(s, 'businessName', 'signature') || !oneOf(s.tone, 'nazik', 'net', 'resmi')) throw new BackupError('Yedek bozuk: ayarlar okunamadı. Hiçbir şey değiştirilmedi.')
   const p = d.pending
   const pending = isObj(p) && own(p) && str(p, 'body', 'at') && strings(p.invoiceIds) && oneOf(p.channel, ...CHANNELS) ? p : null
-  return { savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : '', data: { ...emptyData(), ...(d as unknown as PilotData), pending: pending as PilotData['pending'], sample: d.sample === true } }
+  const savedAt = day(raw.savedAt) ? (raw.savedAt as string) : ''
+  // Geri yüklenen dosya zaten eldeki yedektir; hatırlatma onun tarihinden sayar
+  return { savedAt, data: { ...emptyData(), ...(d as unknown as PilotData), backup: { at: savedAt, later: '' }, pending: pending as PilotData['pending'], sample: d.sample === true } }
 }
